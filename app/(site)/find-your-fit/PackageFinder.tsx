@@ -11,7 +11,17 @@ import { WEBSITE_TIERS } from "@/lib/vigil/site-tiers";
 import { PACKAGE_FEATURES, getFinderSteps, isFinderStepReady, recommendWebsitePackage, updateFinderAnswer, withPurchasePreference, type FinderDraft, type FinderStep, type PackageAnswers, type PurchasePreference } from "@/lib/vigil/package-finder";
 import styles from "./PackageFinder.module.css";
 
-type Question = { title: string; description: string; options: readonly { id: string; label: string; detail: string }[] };
+type Question = { title: string; description: string; options: readonly { id: string; label: string; detail: string; shortLabel?: string }[] };
+const featureShortLabels: Record<PackageAnswers["features"][number], string> = {
+  basics: "Contact & service links",
+  forms: "Forms & integrations",
+  cms: "Content updates (CMS)",
+  store: "Complex online store",
+  portal: "Accounts or client portal",
+  booking: "Custom booking",
+  automation: "APIs & automation",
+};
+
 const questions: Record<FinderStep, Question> = {
   stage: {
     title: "Where is your business right now?",
@@ -47,11 +57,11 @@ const questions: Record<FinderStep, Question> = {
     title: "Let’s separate pages from content entries.",
     description: "A collection of posts or projects does not automatically call for a bespoke build. Which structure actually serves your visitors?",
     options: [
-      { id: "single", label: "The essentials can live on one page", detail: "Visitors can understand the offer and take action without separate pages." },
-      { id: "multi", label: "Two to eight distinct primary pages", detail: "Different topics need their own page and navigation." },
-      { id: "collections", label: "Up to eight primary pages, plus content entries", detail: "The volume is in blog posts, projects or similar CMS content. Custom store systems are assessed separately." },
-      { id: "large", label: "More than eight genuinely distinct pages", detail: "Keep this scope and quote any extra pages. Standard pages alone do not require Growth." },
-      { id: "unsure", label: "I need help mapping the content", detail: "Recommend a direction, then confirm the page plan together." },
+      { id: "single", label: "The essentials can live on one page", shortLabel: "One focused page", detail: "Visitors can understand the offer and take action without separate pages." },
+      { id: "multi", label: "Two to eight distinct primary pages", shortLabel: "Two to eight pages", detail: "Different topics need their own page and navigation." },
+      { id: "collections", label: "Up to eight primary pages, plus content entries", shortLabel: "Up to eight pages plus a CMS", detail: "The volume is in blog posts, projects or similar CMS content. Custom store systems are assessed separately." },
+      { id: "large", label: "More than eight genuinely distinct pages", shortLabel: "More than eight pages", detail: "Keep this scope and quote any extra pages. Standard pages alone do not require Growth." },
+      { id: "unsure", label: "I need help mapping the content", shortLabel: "Help me map it out", detail: "Recommend a direction, then confirm the page plan together." },
     ],
   },
   design: {
@@ -77,17 +87,17 @@ const questions: Record<FinderStep, Question> = {
   features: {
     title: "What should your website do?",
     description: "Select what you need at launch. Existing booking tools and payment links differ from systems built from scratch.",
-    options: PACKAGE_FEATURES,
+    options: PACKAGE_FEATURES.map((option) => ({ ...option, shortLabel: featureShortLabels[option.id] })),
   },
   workflowCheck: {
     title: "Does this need a new system, or a connection?",
     description: "Before paying for custom development, let’s check whether existing tools already solve the job. Essential custom capabilities can stay in scope regardless of your budget or deadline.",
     options: [
-      { id: "links", label: "Links to existing services are enough", detail: "Visitors can book, pay or sign in through services I already use." },
-      { id: "integration", label: "I need an existing service integrated", detail: "A standard configurable embed or form may work. Confirm compatibility during intake." },
-      { id: "essential", label: "A custom system is essential at launch", detail: "The workflows cannot be delivered by an existing service. Keep them in the build." },
-      { id: "later", label: "Launch with links; build these systems later", detail: "I can explicitly defer the custom workflows while testing demand." },
-      { id: "unsure", label: "I need help checking the options", detail: "Confirm what existing tools can do before agreeing a build." },
+      { id: "links", label: "Links to existing services are enough", shortLabel: "Link to existing tools", detail: "Visitors can book, pay or sign in through services I already use." },
+      { id: "integration", label: "I need an existing service integrated", shortLabel: "Integrate an existing tool", detail: "A standard configurable embed or form may work. Confirm compatibility during intake." },
+      { id: "essential", label: "A custom system is essential at launch", shortLabel: "Custom system at launch", detail: "The workflows cannot be delivered by an existing service. Keep them in the build." },
+      { id: "later", label: "Launch with links; build these systems later", shortLabel: "Build custom tools later", detail: "I can explicitly defer the custom workflows while testing demand." },
+      { id: "unsure", label: "I need help checking the options", shortLabel: "Help me choose", detail: "Confirm what existing tools can do before agreeing a build." },
     ],
   },
   timing: {
@@ -97,7 +107,7 @@ const questions: Record<FinderStep, Question> = {
       { id: "soon", label: "As soon as practical", detail: "I want a useful first launch quickly, and can discuss phasing the scope." },
       { id: "weeks", label: "In the next few weeks", detail: "I have a target window; the team should confirm delivery during intake." },
       { id: "flexible", label: "My timing is flexible", detail: "The right scope and a considered result matter most." },
-      { id: "date", label: "I have a fixed launch date", detail: "An event, campaign or commitment makes the date important. Confirm capacity before purchase." },
+      { id: "date", label: "I have a fixed launch date", shortLabel: "Fixed launch date", detail: "An event, campaign or commitment makes the date important. Confirm capacity before purchase." },
     ],
   },
   readiness: {
@@ -113,10 +123,10 @@ const questions: Record<FinderStep, Question> = {
     title: "What budget should we plan around?",
     description: "Sharing a limit is optional. It helps check feasibility, rather than pushing you into a higher package. This is for the one-time build; a Vigil subscription is separate.",
     options: [
-      { id: "cap", label: "I have an upfront build limit", detail: "Check the necessary scope against the most I can spend on the build." },
-      { id: "flexible", label: "Flexible if the work is justified", detail: "Recommend the smallest appropriate scope, even if I could spend more." },
-      { id: "guidance", label: "Help me find a realistic budget", detail: "Show current prices and explain what I would be paying for." },
-      { id: "private", label: "I would rather discuss budget privately", detail: "Keep going without sharing an amount here." },
+      { id: "cap", label: "I have an upfront build limit", shortLabel: "Set a build limit", detail: "Check the necessary scope against the most I can spend on the build." },
+      { id: "flexible", label: "Flexible if the work is justified", shortLabel: "Flexible budget", detail: "Recommend the smallest appropriate scope, even if I could spend more." },
+      { id: "guidance", label: "Help me find a realistic budget", shortLabel: "Help me set a budget", detail: "Show current prices and explain what I would be paying for." },
+      { id: "private", label: "I would rather discuss budget privately", shortLabel: "Discuss privately", detail: "Keep going without sharing an amount here." },
     ],
   },
   tradeoff: {
@@ -160,6 +170,22 @@ export function PackageFinder({ builds, preference, selectedPlanName }: { builds
   const destination = withPurchasePreference(kind === "professional" ? "/checkout?build=professional" : "/express", preference);
   const review = !!recommendation?.cautions.length;
   const money = (item: PublicBuild | undefined) => item?.amountCents != null ? formatMoney(item.amountCents, item.currency).replace(/\.00$/, "") : "Price confirmed during intake";
+  const priceReference = step === "budget"
+    ? <>Current one-time builds: <strong>Express {money(expressBuild)}</strong> · <strong>Professional {money(professionalBuild)}</strong> · Growth by written quote.</>
+    : step === "tradeoff"
+      ? <>Express {money(expressBuild)} · Professional {money(professionalBuild)}. A faster first look still depends on completed onboarding.</>
+      : null;
+  const nextNote = recommendation?.action === "consult"
+    ? "Bring this launch plan to your call. We’ll confirm the requirements and tradeoffs before you commit."
+    : kind === "express"
+      ? "Preview an available design, then choose your subscription at checkout."
+      : "Review your build and subscription at checkout, then choose a kickoff call or guided brief.";
+  const resultDetails = recommendation && (
+    <>
+      <ul className={styles.reasons}>{recommendation.reasons.map((reason) => <li key={reason}><Check size={17} aria-hidden="true" /><span>{reason}</span></li>)}</ul>
+      {review && <div className={styles.cautions}><strong>Before you commit</strong><ul>{recommendation.cautions.map((note) => <li key={note}>{note}</li>)}</ul></div>}
+    </>
+  );
 
   useEffect(() => {
     document.getElementById("site-root")?.scrollTo({ top: 0, behavior: "instant" });
@@ -181,20 +207,25 @@ export function PackageFinder({ builds, preference, selectedPlanName }: { builds
         <div className={styles.result} key="result">
           {!review && <div className={styles.confetti} aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--delay": `${(i % 9) * 0.08}s`, "--drift": `${((i % 7) - 3) * 35}px`, "--color": ["#16d45a", "#b9ffcc", "#a594ff", "#ffe185"][i % 4] } as CSSProperties} />)}</div>}
           <div className={styles.resultCard}>
-            <div className={styles.resultOrb}><VirtueOrb size="md" state={review ? "idle" : "done"} label="Virtue, your website guide" /></div>
-            <p className={styles.eyebrow}>{review ? "Virtue’s direction · confirm the scope" : "Virtue’s recommendation"}</p>
-            <h1 ref={heading} tabIndex={-1} className={styles.resultTitle}>{review ? "Let’s plan your" : "You found your fit."}<br /><span>{name}{review ? " website." : "."}</span></h1>
+            <div className={styles.resultIntro}>
+              <div className={styles.resultOrb}><VirtueOrb size="md" state={review ? "idle" : "done"} label="Virtue, your website guide" /></div>
+              <div>
+                <p className={styles.eyebrow}>{review ? "Virtue’s direction · confirm the scope" : "Virtue’s recommendation"}</p>
+                <h1 ref={heading} tabIndex={-1} className={styles.resultTitle}>{review ? "Let’s plan your" : "You found your fit."}<br /><span>{name}{review ? " website." : "."}</span></h1>
+              </div>
+            </div>
             <p className={styles.resultLead}>{tier.summary}</p>
-            <ul className={styles.reasons}>{recommendation.reasons.map((reason) => <li key={reason}><Check size={17} aria-hidden="true" /><span>{reason}</span></li>)}</ul>
-            {review && <div className={styles.cautions}><strong>Before you commit</strong><ul>{recommendation.cautions.map((note) => <li key={note}>{note}</li>)}</ul></div>}
-            <details className={styles.plan}><summary>Your launch plan, timing &amp; budget</summary><div>
+            <div className={styles.resultDetails}>{resultDetails}</div>
+            <details className={styles.plan}><summary><span className={styles.resultDetails}>Your launch plan, timing &amp; budget</span><span className={styles.compactResultDetails}>Why this fits &amp; your launch plan</span></summary><div>
+              <div className={styles.compactResultDetails}>{resultDetails}</div>
               <strong>Build now</strong><ul>{recommendation.now.map((item) => <li key={item}>{item}</li>)}</ul>
               {recommendation.later.length > 0 && <><strong>Add later — by your choice</strong><ul>{recommendation.later.map((item) => <li key={item}>{item}</li>)}</ul></>}
               <strong>Timing</strong><p>{recommendation.timingNote}</p><strong>Budget</strong><p>{recommendation.budgetNote}</p>
+              <p className={styles.compactResultDetails}>{nextNote}</p>
             </div></details>
             <div className={styles.price}><strong>{kind === "growth" ? "Quoted for your project" : money(build)}</strong><span>{kind === "growth" ? "Scope, price and timeline agreed before you commit." : "One-time standard build · separate Vigil subscription required"}</span></div>
             {recommendation.action === "consult" ? <CalendlyPopup className={styles.primary}>{review ? "Plan my scope, timing & budget" : "Get my Growth quote"} <ArrowRight size={18} /></CalendlyPopup> : <CampaignLink href={destination} placement={`package_finder_${kind}`} className={styles.primary}>{kind === "express" ? "Choose my Express design" : "Start my Professional website"} <ArrowRight size={18} /></CampaignLink>}
-            <p className={styles.nextNote}>{recommendation.action === "consult" ? "Bring this launch plan to your call. We’ll confirm the requirements and tradeoffs before you commit." : kind === "express" ? "Preview an available design, then choose your subscription at checkout." : "Review your build and subscription at checkout, then choose a kickoff call or guided brief."}</p>
+            <p className={`${styles.nextNote} ${styles.resultDetails}`}>{nextNote}</p>
             {selectedPlanName && <p className={styles.preference}>{recommendation.action === "consult" ? `Your ${selectedPlanName} subscription preference can be discussed during your call.` : `Your ${selectedPlanName} subscription preference carries forward. It does not determine your website recommendation.`}</p>}
             <div className={styles.resultActions}><button type="button" onClick={() => { setCompleted(false); setStep("stage"); }}><ArrowLeft size={15} /> Edit my answers</button><button type="button" onClick={restart}><RotateCcw size={15} /> Start again</button></div>
             {recommendation.action === "purchase" && <CalendlyPopup className={styles.call}>Talk through my recommendation</CalendlyPopup>}
@@ -202,32 +233,63 @@ export function PackageFinder({ builds, preference, selectedPlanName }: { builds
         </div>
       ) : (
         <div className={styles.guide}>
-          <aside className={`${styles.intro} ${index > 0 ? styles.compactIntro : ""}`}>
-            <VirtueOrb size="lg" label="Virtue, your website guide" />
-            <p className={styles.eyebrow}>Find your website fit</p><h1>Let&apos;s find the right fit for you.</h1>
+          <aside className={styles.intro}>
+            <VirtueOrb size="lg" className={styles.guideOrb} label="Virtue, your website guide" />
+            <p className={styles.eyebrow}>Find your website fit</p>
+            <h1><span className={styles.desktopTitle}>Let&apos;s find the right fit for you.</span><span className={styles.mobileTitle}>Find your website fit</span></h1>
             <p className={styles.guideCopy}>I&apos;m Virtue. Let&apos;s work out what your business needs now, what can wait, and a realistic route to launch. Most projects take 2–3 minutes; I&apos;ll ask follow-ups where they help.</p>
             <div className={styles.progress} aria-label={`Step ${index + 1} of ${steps.length}; follow-ups adapt to your answers`}>{steps.map((item, i) => <span key={item} className={i <= index ? styles.progressActive : ""} />)}</div>
             <p className={styles.step}>Step {index + 1} of {steps.length} · tailored to your answers</p>
             {selectedPlanName && <p className={styles.guideCopy}>Your {selectedPlanName} subscription preference is selected. First, let&apos;s find your website build.</p>}
           </aside>
-          <div className={styles.question} key={step}>
-            <p className={styles.step}>{step === "features" ? "Select all that apply" : ["scopeCheck", "designCheck", "workflowCheck", "tradeoff", "readiness"].includes(step) ? "Let’s check the fit · select one" : "Select one"}</p>
+          <div className={styles.question} key={step} data-step={step}>
+            <div className={styles.questionMeta}>
+              <p className={styles.step}>{step === "features" ? "Select all that apply" : ["scopeCheck", "designCheck", "workflowCheck", "tradeoff", "readiness"].includes(step) ? "Let’s check the fit · select one" : "Select one"}</p>
+              <details className={styles.optionHelp}>
+                <summary>Option details</summary>
+                <div className={styles.helpContent}>
+                  <p>{question.description}</p>
+                  {priceReference && <p>{priceReference}</p>}
+                  <dl>{question.options.map((option) => <div key={option.id}><dt>{option.label}</dt><dd>{option.detail}</dd></div>)}</dl>
+                </div>
+              </details>
+            </div>
             <h2 ref={heading} tabIndex={-1}>{question.title}</h2><p className={styles.description}>{question.description}</p>
-            {step === "budget" && <p className={styles.priceReference}>Current one-time builds: <strong>Express {money(expressBuild)}</strong> · <strong>Professional {money(professionalBuild)}</strong> · Growth by written quote.</p>}
-            {step === "tradeoff" && <p className={styles.priceReference}>Express {money(expressBuild)} · Professional {money(professionalBuild)}. A faster first look still depends on completed onboarding.</p>}
+            {priceReference && <p className={styles.priceReference}>{priceReference}</p>}
             <div className={styles.options} role={step === "features" ? "group" : "radiogroup"} aria-label={question.title}>{question.options.map((option) => <label key={option.id} className={styles.option}>
               <input type={step === "features" ? "checkbox" : "radio"} name={step} value={option.id} checked={step === "features" ? answers.features?.includes(option.id as PackageAnswers["features"][number]) ?? false : answers[step] === option.id} onChange={() => {
                 if (step === "features") {
                   const id = option.id as PackageAnswers["features"][number];
                   answer(answers.features?.includes(id) ? answers.features.filter((item) => item !== id) : [...(answers.features ?? []), id]);
                 } else answer(option.id as PackageAnswers[FinderStep]);
-              }} /><span><strong>{option.label}</strong><small>{option.detail}</small></span>
+              }} /><span><strong>{option.shortLabel ? <><span className={styles.shortLabel}>{option.shortLabel}</span><span className={styles.fullLabel}>{option.label}</span></> : option.label}</strong><small>{option.detail}</small></span>
             </label>)}</div>
-            {step === "budget" && answers.budget === "cap" && <label className={styles.field}>Maximum one-time build budget ({currency.toUpperCase()})<input type="text" inputMode="decimal" autoComplete="off" placeholder="e.g. 1000" value={answers.budgetAmount ?? ""} onChange={(event) => setAnswers((current) => ({ ...current, budgetAmount: event.target.value, tradeoff: undefined }))} aria-describedby="budget-help" /><small id="budget-help">Enter an amount of zero or more, with up to two decimal places. This does not include your subscription.</small></label>}
-            {step === "timing" && answers.timing === "date" && <label className={styles.field}>Requested launch date<input type="date" min={today} value={answers.launchDate ?? ""} onChange={(event) => setAnswers((current) => ({ ...current, launchDate: event.target.value, tradeoff: undefined }))} aria-describedby="date-help" /><small id="date-help">Choose today or a future date. The team will confirm feasibility before purchase.</small></label>}
+            {step === "budget" && answers.budget === "cap" && (
+              <label className={styles.field}>
+                <span>Maximum one-time build budget ({currency.toUpperCase()})</span>
+                <input type="text" inputMode="decimal" autoComplete="off" placeholder="e.g. 1000" value={answers.budgetAmount ?? ""} onChange={(event) => setAnswers((current) => ({ ...current, budgetAmount: event.target.value, tradeoff: undefined }))} aria-describedby="budget-help" />
+                <small id="budget-help">
+                  <span className={styles.desktopTitle}>Enter an amount of zero or more, with up to two decimal places. This does not include your subscription.</span>
+                  <span className={styles.mobileTitle}>Build only. Use up to two decimal places.</span>
+                </small>
+              </label>
+            )}
+            {step === "timing" && answers.timing === "date" && (
+              <label className={styles.field}>
+                <span>Requested launch date</span>
+                <input type="date" min={today} value={answers.launchDate ?? ""} onChange={(event) => setAnswers((current) => ({ ...current, launchDate: event.target.value, tradeoff: undefined }))} aria-describedby="date-help" />
+                <small id="date-help">
+                  <span className={styles.desktopTitle}>Choose today or a future date. The team will confirm feasibility before purchase.</span>
+                  <span className={styles.mobileTitle}>Choose today or a future date.</span>
+                </small>
+              </label>
+            )}
             <div className={styles.controls}><button type="button" className={styles.back} onClick={() => setStep(steps[index - 1])} disabled={index === 0}><ArrowLeft size={16} /> Back</button><button type="button" className={styles.primary} disabled={!ready} onClick={next}>{index === steps.length - 1 ? "See my recommendation" : "Continue"} <ArrowRight size={17} /></button></div>
           </div>
-          <p className={styles.disclaimer}>Your answers guide the recommendation. Nothing is purchased here. The website build is paid once; hosting and ongoing care use a separate subscription.</p>
+          <p className={styles.disclaimer}>
+            <span className={styles.desktopTitle}>Your answers guide the recommendation. Nothing is purchased here. The website build is paid once; hosting and ongoing care use a separate subscription.</span>
+            <span className={styles.mobileTitle}>{selectedPlanName && <>Selected plan: {selectedPlanName}. </>}No purchase here. Builds and subscriptions are priced separately.</span>
+          </p>
         </div>
       )}
     </section>

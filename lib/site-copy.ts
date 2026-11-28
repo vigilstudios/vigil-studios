@@ -102,7 +102,8 @@ export const WEBSITE_PACKAGE_LINKS = {
 /** "Start where you are": one card per build, keyed by build_prices.kind. Names and prices come from the database. */
 export const START = {
   eyebrow: "Start where you are",
-  title: "Every business starts somewhere. Find the website that fits yours.",
+  titlePrefix: "Every business starts somewhere.",
+  title: "Find the website that fits yours.",
   lead: "Just opening, established, or building something bigger: there is a Vigil website for each stage, all on the same platform with guided setup.",
   stages: {
     express: { stage: "Just getting online", tone: "accent" as const, body: "A polished single page from a curated industry design, customized with your brand and content.", bullets: ["One proven industry design, made yours", "Your words, photos and colours", "First look within two business days of onboarding"], cta: WEBSITE_PACKAGE_LINKS.express, primary: false },

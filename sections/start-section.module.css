@@ -1,0 +1,162 @@
+.cardSlot { container-type: inline-size; }
+
+.guidance {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.25rem auto 0;
+}
+
+.fitPrompt { font-size: .875rem; }
+
+.fitLink {
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .625rem 1rem;
+}
+
+/* The dark theme's pricing section already uses the primary button fill. */
+:global(:root:not([data-theme="light"])) .fitLink {
+  --accent-fill: var(--bg-primary);
+  --accent-fill-hover: var(--bg-secondary);
+  --on-accent: var(--text-primary);
+}
+
+.fitLink:focus-visible { outline-color: var(--text-on-accent-section); }
+.fitDetail { display: none; }
+
+@media (min-width: 48rem) {
+  .section {
+    min-height: calc(100dvh - var(--creator-promo-height, 0px));
+    padding-block: clamp(5.25rem, 10svh, 7rem) clamp(1.5rem, 4svh, 3rem);
+  }
+
+  .card {
+    min-height: clamp(27rem, 140cqi, 32rem);
+    padding: clamp(1.25rem, 2.1vw, 1.875rem);
+  }
+}
+
+@media (width < 48rem), (pointer: coarse) and (orientation: landscape) and (max-height: 32rem) and (max-width: 60rem) {
+  .section {
+    min-height: calc(100dvh - var(--creator-promo-height, 0px));
+    padding-block: clamp(3.4rem, 8svh, 5rem) clamp(.75rem, 2.4svh, 1.5rem);
+  }
+
+  .kicker { margin-bottom: .35rem; }
+  .titlePrefix { display: none; }
+  .title {
+    font-size: clamp(1.35rem, 6vw, 1.85rem);
+    line-height: 1.13;
+    text-wrap: balance;
+  }
+
+  .cards {
+    gap: .65rem;
+    margin-top: clamp(.625rem, 2svh, 1rem);
+    padding-block: .25rem .5rem;
+  }
+
+  .cardSlot { width: 92%; max-width: 25rem; }
+  .card { min-height: 0; padding: clamp(.75rem, 2.1svh, 1.1rem); }
+  .card > p:first-child { margin-bottom: .25rem; }
+  .description, .features { font-size: .8125rem; line-height: 1.4; }
+  .price { margin-top: .5rem; font-size: 1.5rem; line-height: 1.2; }
+  .price > span { font-size: .75rem; }
+  .features { margin-top: .65rem; }
+  .features > li { gap: .4rem; margin-block: 0 .25rem; }
+  .features > li > svg { margin-top: .16rem; }
+  .action { padding-top: .65rem; }
+
+  .guidance {
+    width: min(100%, 25rem);
+    margin-top: .55rem;
+  }
+
+  .fitPrompt { display: none; }
+  .fitLink { width: 100%; }
+}
+
+@media (width < 48rem) and (min-height: 39rem) and (orientation: portrait) {
+  .card { min-height: min(120cqi, 26rem, calc(100dvh - 18rem)); }
+  .guidance { flex-direction: column; gap: .3rem; }
+  .fitLink { min-height: 3rem; }
+  .fitDetail { display: block; font-size: .75rem; line-height: 1.3; }
+}
+
+@media (width < 48rem) and (max-height: 38rem) and (orientation: portrait) {
+  .section { padding-bottom: .625rem; }
+  .cards { margin-top: .5rem; padding-block: .1875rem .3125rem; }
+  .cardSlot { width: 97%; }
+  .card > h3 { font-size: 1.125rem; line-height: 1.25; }
+  .description { margin-top: .25rem; }
+  .price { margin-top: .3125rem; font-size: 1.375rem; }
+  .features { margin-top: .375rem; }
+  .features > li { margin-bottom: .125rem; }
+  .action { padding-top: .375rem; }
+  .guidance { margin-top: .375rem; }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  @media (width < 48rem), (pointer: coarse) and (max-width: 60rem) {
+    .section { padding-bottom: .5rem; }
+    .content {
+      display: grid;
+      grid-template: "intro guidance" auto "cards cards" auto / minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .375rem .75rem;
+    }
+
+    .intro { grid-area: intro; }
+    .intro > div { text-align: left; }
+    .kicker { margin-bottom: .15rem; }
+    .title { font-size: 1.125rem; text-wrap: initial; }
+    .callout { grid-area: guidance; }
+    .guidance { width: auto; margin-top: 0; }
+
+    .cards {
+      grid-area: cards;
+      display: flex;
+      overflow-x: auto;
+      margin: 0 -1rem;
+      padding: .25rem 1rem .3125rem;
+    }
+
+    .cardSlot { width: 92%; max-width: 35rem; flex-shrink: 0; }
+    .card {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto 1fr auto;
+      align-items: start;
+      column-gap: .8rem;
+      padding: .625rem .75rem;
+    }
+
+    .card > p:first-child { grid-area: 1 / 1; }
+    .card > h3 { grid-area: 2 / 1; font-size: 1.125rem; line-height: 1.25; }
+    .description { grid-area: 1 / 2 / 3; margin-top: 0; align-self: center; }
+    .price { grid-area: 3 / 1; }
+    .features { grid-area: 3 / 2 / 5; margin-top: .4rem; }
+    .features > li { margin-bottom: .125rem; }
+    .action { grid-area: 4 / 1; padding-top: .375rem; }
+
+    @media (max-height: 23rem) {
+      .section { padding-block: 3rem .25rem; }
+      .content { row-gap: .25rem; }
+      .card {
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        padding-block: .5rem;
+      }
+      .description { display: none; }
+      .price { margin-top: .25rem; }
+      .features { grid-area: 1 / 2 / 5; align-self: center; margin-top: 0; }
+    }
+
+    @media (min-width: 48rem) {
+      .section { padding-top: 4.5rem; }
+    }
+  }
+}
