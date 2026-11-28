@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "re
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { journeyStages } from "@/components/site/journey-stages";
-import { clamp, PHASE, rng, setStoryProgress } from "@/components/site/story/progress";
+import { clamp } from "@/components/site/story/progress";
 import { StudioStoryVisual } from "@/components/site/StudioStoryVisual";
 import styles from "./home-process.module.css";
 
@@ -16,7 +16,8 @@ function distanceToStop(root: HTMLElement, stop: HTMLElement) {
 export function HowItWorksSection({ hero }: { hero: ReactNode }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const originRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>();
+  const heroRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState<number>();
 
   const startOrigin = useRef<{ hash: string; search: string; top: number } | null>(null);
 
@@ -45,7 +46,8 @@ export function HowItWorksSection({ hero }: { hero: ReactNode }) {
     const root = document.getElementById("site-root");
     const stage = stageRef.current;
     const origin = originRef.current;
-    if (!root || !stage || !origin) return;
+    const heroPanel = heroRef.current;
+    if (!root || !stage || !origin || !heroPanel) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -66,25 +68,18 @@ export function HowItWorksSection({ hero }: { hero: ReactNode }) {
     };
     const update = () => {
       frame = 0;
-      const position = clamp(-distanceToStop(root, origin) / origin.offsetHeight, 0, journeyStages.length);
-      const chapter = position < .72 ? null : Math.round(position) - 1;
-
-      // The real vertical stops govern the film. Its camera only moves sideways.
-      const offset = position < 1 ? 1 - rng(position, .55, 1) : 1 - position;
-      const x = motion.matches ? -(chapter ?? -1) : offset;
-      const heroOpacity = motion.matches ? Number(chapter === null) : 1 - rng(position, .8, 1);
-      stage.style.setProperty("--story-x", `${x * 100}%`);
-      stage.style.setProperty("--hero-opacity", String(heroOpacity));
-
-      // Restore the original wireframe breakup and type-out during the opening beat.
-      const opening = motion.matches ? Number(chapter !== null) : Math.min(position, 1);
-      setStoryProgress(opening * PHASE.markExit[1]);
+      const height = origin.offsetHeight;
+      const distance = -distanceToStop(root, origin);
+      heroPanel.toggleAttribute("inert", distance >= height - 1);
+      const position = clamp(distance / height - 1, 0, journeyStages.length - 1);
+      const chapter = Math.round(position);
+      const offset = motion.matches ? chapter : position;
+      stage.style.setProperty("--story-x", `${-offset * 100}%`);
       setActive(chapter);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-
     const settle = () => {
       // Touch momentum or a focus jump can leave the browser a few pixels past a stop.
       const height = origin.offsetHeight;
@@ -106,6 +101,11 @@ export function HowItWorksSection({ hero }: { hero: ReactNode }) {
       const atPackages = Math.abs(position - last - 1) * height <= 2;
       if (position < 0 || (position > last + 2 / height && !(atPackages && event.deltaY < 0))) return;
       if (position <= 2 / height && event.deltaY < 0) return;
+
+      const chapter = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-chapter]") : null;
+      if (chapter && (event.deltaY > 0
+        ? chapter.scrollTop + chapter.clientHeight < chapter.scrollHeight - 1
+        : chapter.scrollTop > 0)) return;
 
       // A mouse notch is much smaller than a chapter. Advance once per wheel
       // gesture so short notches work without a trackpad fling skipping chapters.
@@ -145,18 +145,19 @@ export function HowItWorksSection({ hero }: { hero: ReactNode }) {
       window.removeEventListener("resize", schedule);
       window.removeEventListener("popstate", restoreStartHistory);
       motion.removeEventListener("change", schedule);
-      setStoryProgress(0);
     };
   }, []);
 
-  const hasChapter = active != null;
   return (
     <div className={styles.opening}>
+      <div className={styles.heroLead}>
+        <div ref={originRef} className={`${styles.stop} ${styles.heroStop}`} data-home-snap aria-hidden="true" />
+        <section ref={heroRef} className={styles.hero}>
+          <div className="hero-grid absolute inset-0" aria-hidden="true" />
+          {hero}
+        </section>
+      </div>
       <div className={styles.stage} ref={stageRef}>
-        <div className="hero-grid absolute inset-0" aria-hidden="true" />
-        <section className={styles.hero} inert={hasChapter} aria-hidden={hasChapter || undefined}>{hero}</section>
-
-        <div className={styles.backdrop} aria-hidden="true" />
         <div className={styles.viewport} role="region" aria-labelledby="home-process-title">
           <h2 id="home-process-title" className="sr-only">How Vigil grows from your website into your business platform</h2>
           <div className={styles.track}>
@@ -173,15 +174,16 @@ export function HowItWorksSection({ hero }: { hero: ReactNode }) {
                   data-active={active === index}
                 >
                   <div className={styles.scene}>
+                    <div className={styles.visual}>
+                      <StudioStoryVisual stage={name} active={active === index} showCaption={false} animateOnActivate={index !== 0} />
+                    </div>
                     <div className={styles.copy}>
-                      <p className={styles.eyebrow}><span /> Your business. Connected. <b>0{index + 1} / 0{journeyStages.length}</b></p>
-                      <p className={styles.chapterName}>{kicker}</p>
+                      <p className={styles.eyebrow}><span /> {kicker} <b>0{index + 1} / 0{journeyStages.length}</b></p>
                       <h3 id={`${id}-title`}>{title}<span>{accent}</span></h3>
                       <p className={styles.description}>{body}</p>
                       <Link href={href} prefetch={false} className={styles.detailLink}>{link} <ArrowUpRight size={15} aria-hidden /></Link>
                       <p className={styles.note}>{note}</p>
                     </div>
-                    <StudioStoryVisual stage={name} active={active === index} />
                   </div>
                 </section>
               );
@@ -189,13 +191,13 @@ export function HowItWorksSection({ hero }: { hero: ReactNode }) {
           </div>
         </div>
 
-        <div className={styles.controls} data-visible={hasChapter} inert={!hasChapter}>
+        <div className={styles.controls}>
           <p className={styles.railIntro}>A website to begin.<br /><span>A platform to grow.</span></p>
           <nav aria-label="Vigil process stages" className={styles.rail}>
             <ol>
               {journeyStages.map(({ id, name }, index) => (
                 <li key={id}>
-                  <a href={`#${id}`} onClick={jumpToStop} aria-current={active === index ? "step" : undefined} data-completed={active != null && index < active}>
+                  <a href={`#${id}`} onClick={jumpToStop} aria-current={active === index ? "step" : undefined} data-completed={active !== undefined && index < active}>
                     <span className={styles.marker}>0{index + 1}</span>
                     <span>{name}</span>
                   </a>
@@ -206,7 +208,6 @@ export function HowItWorksSection({ hero }: { hero: ReactNode }) {
           <a href="#start" onClick={(event) => jumpToStop(event, true)} className={styles.skip}>Find your starting point <ArrowDown size={15} aria-hidden /></a>
         </div>
       </div>
-      <div className={styles.stop} ref={originRef} data-home-snap aria-hidden="true" />
       {journeyStages.map(({ id }) => (
         <div className={styles.stop} key={id} id={id} data-home-snap aria-hidden="true" />
       ))}

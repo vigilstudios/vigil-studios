@@ -3,19 +3,13 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { InitialPaintScript } from "./InitialPaintScript";
 import { HERO_TYPING_BOOTSTRAP } from "./typing-bootstrap";
-import {
-  PHASE,
-  rng,
-  subscribeStory,
-  Typer,
-} from "@/components/site/story/progress";
+import { Typer } from "@/components/site/story/progress";
 
 /**
  * The hero's words. The title and the line type in on load (30 ms and
  * 12 ms a character, a green caret while they move), then the buttons
- * fade in. As the visitor scrolls into the story the line untypes, then
- * the title, and the buttons fade out. The full text is in the server
- * HTML for crawlers, hidden until the typewriter takes over.
+ * fade in. The full text is in the server HTML for crawlers, hidden
+ * until the typewriter takes over.
  */
 export function HeroWords({
   title,
@@ -46,16 +40,13 @@ export function HeroWords({
     const total = h1.full.length * T_H1 + T_GAP + sub.full.length * T_SUB;
     const start = Number(h1El.dataset.typeStart) || performance.now();
     h1El.dataset.typeOwner = "react";
-    let typed = 0,
-      raf = 0,
-      exiting = false;
+    let raf = 0;
     const typeIn = (now: number) => {
       raf = 0;
       if (reduced) {
         h1.set(h1.full.length, false);
         sub.set(sub.full.length, false);
         cta.style.opacity = "1";
-        typed = 1;
         return;
       }
       const ms = now - start;
@@ -66,39 +57,10 @@ export function HeroWords({
         done2 = n2 >= sub.full.length;
       sub.set(done1 ? n2 : 0, done1 && !done2);
       if (done2) cta.style.opacity = "1";
-      typed = Math.min(1, ms / total);
-      if (typed < 1 && !exiting) raf = requestAnimationFrame(typeIn);
+      if (ms < total) raf = requestAnimationFrame(typeIn);
     };
     raf = requestAnimationFrame(typeIn);
-    const unsubscribe = subscribeStory((p) => {
-      const u = rng(p, PHASE.untype[0], PHASE.untype[1]);
-      if (u === 0) {
-        if (exiting) {
-          exiting = false;
-          if (typed < 1) raf = raf || requestAnimationFrame(typeIn);
-          else {
-            h1.set(h1.full.length, false);
-            sub.set(sub.full.length, false);
-            cta.style.opacity = "1";
-          }
-        }
-        return;
-      }
-      exiting = true;
-      if (raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-      const subU = rng(u, 0, 0.45),
-        h1U = rng(u, 0.35, 1);
-      sub.set(sub.full.length * (1 - subU), subU > 0 && subU < 1);
-      h1.set(h1.full.length * (1 - h1U), h1U > 0 && h1U < 1);
-      cta.style.opacity = String(1 - rng(u, 0, 0.3));
-    });
-    return () => {
-      cancelAnimationFrame(raf);
-      unsubscribe();
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   return (

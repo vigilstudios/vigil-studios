@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { cursor, startCursor, tickCursor } from "./cursor";
 import { watchCovered } from "./covered";
-import { PHASE, rng, subscribeStory } from "@/components/site/story/progress";
 
 /**
  * Notifications floating around the mark. Each one arrives as a problem
@@ -124,11 +123,11 @@ export function HeroNotes({ good = false, items, avoid, count }: { good?: boolea
       while (slots.length > n) slots.pop()!.el?.remove();
     };
 
-    let raf = 0, visible = false, hidden = document.hidden, covered = false, faded = false;
+    let raf = 0, visible = false, hidden = document.hidden, covered = false;
     const start = performance.now();
     const frame = (now: number) => {
       raf = 0;
-      if (!visible || hidden || covered || faded) return;
+      if (!visible || hidden || covered) return;
       tickCursor(now);
       const t = (now - start) / 1000;
       ensure(t);
@@ -171,13 +170,6 @@ export function HeroNotes({ good = false, items, avoid, count }: { good?: boolea
       covered = c;
       if (!c) loop();
     });
-    // The hero's notes fade with its words as the story begins.
-    const unsubscribe = good ? () => {} : subscribeStory((p) => {
-      const opacity = 1 - rng(rng(p, PHASE.untype[0], PHASE.untype[1]), 0, 0.35);
-      host.style.opacity = String(opacity);
-      faded = opacity === 0;
-      if (!faded) loop();
-    });
     loop();
 
     return () => {
@@ -185,7 +177,6 @@ export function HeroNotes({ good = false, items, avoid, count }: { good?: boolea
       io.disconnect();
       resize.disconnect();
       unwatch();
-      unsubscribe();
       document.removeEventListener("visibilitychange", onVisibility);
       host.replaceChildren();
     };

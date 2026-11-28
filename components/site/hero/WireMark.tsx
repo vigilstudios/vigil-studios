@@ -6,17 +6,14 @@ import { InitialPaintScript } from "./InitialPaintScript";
 import { WIRE_BOOTSTRAP } from "./wire-bootstrap";
 import { cursor, startCursor, tickCursor } from "./cursor";
 import { watchCovered } from "./covered";
-import { PHASE, rng, subscribeStory } from "@/components/site/story/progress";
 
 /**
  * The V* mark in three dimensions, projected onto a 2D canvas as edges only: the V and the
  * eight-point star straight from the logo's SVG, extruded, no faces. It
  * turns once every ~29 s with a slow nod, leans toward the pointer, and
  * pauses when the hero is covered by the page, off screen or in a hidden
- * tab. As the visitor scrolls into the story it unravels: it spins loose
- * while every edge flies off along its own line and the lines fade. Under
- * reduced motion it renders one still frame; without canvas the flat
- * outline shows.
+ * tab. Under reduced motion it renders one still frame; without canvas
+ * the flat outline shows.
  */
 const STAR_POINTS =
   "488.85 412.76 448.48 412.8 449.91 377.59 419.48 396.62 399.29 361.38 430.03 344.52 399.28 328.33 419.47 292.72 449.93 312.15 448.48 276.64 488.86 276.63 487.78 311.79 517.86 292.74 538.42 328.36 507.26 344.48 538.44 361.37 517.86 396.65 487.77 377.93";
@@ -28,8 +25,8 @@ const WIDTH = 5.38,
 
 /**
  * `size` is the mark's share of the container's width, `lift` how far above
- * centre it sits (world units; the visible height is ~8.6), and `story`
- * whether it takes part in the home page story (unravelling on scroll).
+ * centre it sits (world units; the visible height is ~8.6). The opening
+ * mark uses the hero's first-paint bootstrap.
  */
 export function WireMark({
   className,
@@ -65,39 +62,6 @@ export function WireMark({
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    // These are the exact edges from the original ExtrudeGeometry + EdgesGeometry.
-    // Only the renderer changes: the camera, Euler rotation and breakup stay the same.
-    const parts = WIRE_EDGES.map((vertices) => {
-      const base = Float32Array.from(vertices),
-        pos = Float32Array.from(vertices);
-      const n = base.length / 6,
-        dirs = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) {
-        const th = Math.random() * Math.PI * 2,
-          ph = Math.acos(2 * Math.random() - 1),
-          r = 3 + Math.random() * 7;
-        dirs[i * 3] = Math.sin(ph) * Math.cos(th) * r;
-        dirs[i * 3 + 1] = Math.sin(ph) * Math.sin(th) * r;
-        dirs[i * 3 + 2] = Math.cos(ph) * r;
-      }
-      return { pos, base, dirs, n };
-    });
-    let exitU = 0,
-      appliedU = -1;
-    const applyExit = () => {
-      if (exitU === appliedU) return;
-      appliedU = exitU;
-      const k = exitU * exitU;
-      for (const { pos: a, base, dirs, n } of parts) {
-        for (let i = 0; i < n; i++)
-          for (let v = 0; v < 2; v++) {
-            const o = (i * 2 + v) * 3;
-            a[o] = base[o] + dirs[i * 3] * k;
-            a[o + 1] = base[o + 1] + dirs[i * 3 + 1] * k;
-            a[o + 2] = base[o + 2] + dirs[i * 3 + 2] * k;
-          }
-      }
-    };
     let baseY = 0.9,
       scale = 1,
       w = 1,
@@ -133,20 +97,19 @@ export function WireMark({
       const t = (now - t0) / 1000;
       const rotation = wireRotation(
         (reduced ? 0.1 : 0.1 + Math.sin(t * 0.35) * 0.08) + cursor.y * 0.14,
-        (reduced ? -0.4 : t * 0.22) + cursor.x * 0.22 + exitU * 2.4,
-        exitU * 0.5,
+        (reduced ? -0.4 : t * 0.22) + cursor.x * 0.22,
+        0,
       );
-      applyExit();
       ctx.clearRect(0, 0, w, h);
-      ctx.strokeStyle = `rgba(${ink},${0.9 * (1 - exitU)})`;
+      ctx.strokeStyle = `rgba(${ink},0.9)`;
       // WebGL LineBasicMaterial used one physical pixel, including on Retina.
       ctx.lineWidth = 1 / dpr;
       const focal = h / (2 * Math.tan((FOV * Math.PI) / 360));
-      for (const { pos, n } of parts) {
-        for (let i = 0; i < n; i++) {
+      for (const vertices of WIRE_EDGES) {
+        for (let offset = 0; offset < vertices.length; offset += 6) {
           const a = projectWireVertex(
-            pos,
-            i * 6,
+            vertices,
+            offset,
             rotation,
             scale,
             cursor.x * 0.18,
@@ -156,8 +119,8 @@ export function WireMark({
             focal,
           );
           const b = projectWireVertex(
-            pos,
-            i * 6 + 3,
+            vertices,
+            offset + 3,
             rotation,
             scale,
             cursor.x * 0.18,
@@ -172,8 +135,7 @@ export function WireMark({
           ctx.stroke();
         }
       }
-      // Fully disintegrated, there is nothing to animate until the visitor scrolls back up.
-      if (!reduced && exitU < 1) raf = requestAnimationFrame(frame);
+      if (!reduced) raf = requestAnimationFrame(frame);
     };
     const loop = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -197,15 +159,6 @@ export function WireMark({
       covered = c;
       if (!c) loop();
     });
-    const unsubscribe = story
-      ? subscribeStory((p) => {
-          const u = rng(p, PHASE.markExit[0], PHASE.markExit[1]);
-          if (u !== exitU) {
-            exitU = u;
-            loop();
-          }
-        })
-      : () => {};
     const themeObserver = new MutationObserver(() => {
       ink = getComputedStyle(document.documentElement).getPropertyValue("--scene-ink-rgb").trim();
       loop();
@@ -219,11 +172,10 @@ export function WireMark({
       io.disconnect();
       ro.disconnect();
       unwatch();
-      unsubscribe();
       document.removeEventListener("visibilitychange", onVisibility);
       ctx.clearRect(0, 0, w, h);
     };
-  }, [size.desktop, size.phone, lift.desktop, lift.phone, story]);
+  }, [size.desktop, size.phone, lift.desktop, lift.phone]);
 
   return (
     <>

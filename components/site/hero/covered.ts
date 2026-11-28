@@ -1,8 +1,6 @@
 /**
- * Reports whether the section an element lives in is entirely off screen
- * (scrolled past above, or not yet reached below) so its canvas and
- * notifications can stop. A sticky section that is only partly covered by
- * what scrolls over it still counts as visible.
+ * Pauses a section's canvas and notifications when the section goes offscreen
+ * or becomes inert after another section covers it.
  */
 export function watchCovered(el: HTMLElement, onChange: (covered: boolean) => void) {
   const root = el.closest("#site-root") as HTMLElement | null;
@@ -11,7 +9,7 @@ export function watchCovered(el: HTMLElement, onChange: (covered: boolean) => vo
   let last: boolean | null = null;
   const check = () => {
     const r = (section ?? el).getBoundingClientRect();
-    const covered = r.bottom <= 1 || r.top >= window.innerHeight - 1;
+    const covered = Boolean(section?.inert) || r.bottom <= 1 || r.top >= window.innerHeight - 1;
     if (covered !== last) {
       last = covered;
       onChange(covered);
@@ -19,9 +17,12 @@ export function watchCovered(el: HTMLElement, onChange: (covered: boolean) => vo
   };
   target.addEventListener("scroll", check, { passive: true });
   window.addEventListener("resize", check);
+  const observer = new MutationObserver(check);
+  if (section) observer.observe(section, { attributes: true, attributeFilter: ["inert"] });
   check();
   return () => {
     target.removeEventListener("scroll", check);
     window.removeEventListener("resize", check);
+    observer.disconnect();
   };
 }

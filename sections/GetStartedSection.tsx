@@ -43,7 +43,6 @@ export function GetStartedSection() {
               <EmailLink className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-[rgba(var(--scene-ink-rgb),0.25)] px-4 text-[13px] font-semibold text-[color:var(--text-primary)] transition-colors hover:bg-[rgba(255,255,255,0.08)] sm:flex-none sm:px-[18px]" icon="mr-1.5 h-3.5 w-3.5" label={GET_STARTED.emailLabel} />
             </div>
           </div>
-          <p className="mt-6 text-xs text-[color:var(--text-secondary)]">{GET_STARTED.note}</p>
         </div>
       </section>
       {/* The hold: a viewport of scroll with the stage fully revealed, before the footer arrives. It is the anchor and the snap position. */}

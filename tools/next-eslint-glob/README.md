@@ -1,6 +1,6 @@
 # Next ESLint directory-glob adapter
 
-This private development package replaces only fast-glob under the pinned @next/eslint-plugin-next 16.3.8. That plugin uses the named CommonJS globSync export with a single string and onlyDirectories: true. The adapter delegates to maintained tinyglobby 0.2.17, removing the fast-glob → micromatch → braces dependency chain (GHSA-vfj7-8cjw-p6xm).
+This private development package replaces only fast-glob under the pinned @next/eslint-plugin-next 16.4.6. That plugin uses the named CommonJS globSync export with a single string and onlyDirectories: true. The adapter delegates to maintained tinyglobby 0.2.17, removing the fast-glob → micromatch → braces dependency chain (GHSA-vfj7-8cjw-p6xm).
 
 It disables implicit directory expansion, preserves absolute-pattern output and static trailing slashes, removes directory markers from ordinary matches, and excludes the base directory for trailing globstars. It supports the directory patterns exercised by the regression suite, including wildcards, globstars, comma alternatives, nested alternatives and extglobs. It is not a general fast-glob replacement: no callable default, stream or task API is provided.
 

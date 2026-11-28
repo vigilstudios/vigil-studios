@@ -128,7 +128,14 @@ function ImproveVisual() {
 
 const visuals = { Build: BuildVisual, Launch: LaunchVisual, Respond: RespondVisual, Book: BookVisual, Products: ProductsVisual, Improve: ImproveVisual };
 
-export function StudioStoryVisual({ stage, active }: { stage: Stage; active: boolean }) {
+export function StudioStoryVisual({
+  stage, active, showCaption = true, animateOnActivate = true,
+}: {
+  stage: Stage;
+  active: boolean;
+  showCaption?: boolean;
+  animateOnActivate?: boolean;
+}) {
   const Visual = visuals[stage];
   // Update only CSS variables: pointer movement does not trigger React renders.
   function move(event: PointerEvent<HTMLElement>) {
@@ -145,10 +152,10 @@ export function StudioStoryVisual({ stage, active }: { stage: Stage; active: boo
     for (const name of ["--pointer-x", "--pointer-y", "--tilt-x", "--tilt-y"]) event.currentTarget.style.removeProperty(name);
   }
   return (
-    <figure className={styles.figure} data-stage={stage} data-active={active} onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset} aria-hidden="true">
+    <figure className={styles.figure} data-stage={stage} data-active={active} data-reveal={active && animateOnActivate} onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset} aria-hidden="true">
       <div className={styles.halo} />
       <div className={styles.motion}><div className={styles.canvas}><Visual /></div></div>
-      <figcaption>THE VIGIL EXPERIENCE <span>Illustrative view</span></figcaption>
+      {showCaption && <figcaption>THE VIGIL EXPERIENCE <span>Illustrative view</span></figcaption>}
     </figure>
   );
 }

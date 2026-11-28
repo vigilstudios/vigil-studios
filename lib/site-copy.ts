@@ -119,7 +119,6 @@ export const GET_STARTED = {
   call: "Book a call",
   email: "hello@vigilstudios.co",
   emailLabel: "Email us",
-  note: "Fifteen minutes with a person, no pitch. Email gets a reply within one business day.",
   notes: [
     "Managed hosting and security",
     "Express first look within two business days of onboarding",
