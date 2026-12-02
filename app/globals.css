@@ -38,7 +38,9 @@
     --text-primary: #f5f5f3;
     --text-secondary: #a1a1aa;
 
-    --accent: #10d45a;
+    --vigil-green-dark: #10d45a;
+    --vigil-green-light: #12bf60;
+    --accent: var(--vigil-green-dark);
     --accent-hover: #0ab247;
     /* Secondary accents, used sparingly (badges, one card in a row, the hero field). Green leads. */
     --accent-2: #8b8cff;   /* violet */
@@ -72,7 +74,7 @@
 
     --text-primary: #18181b;
     --text-secondary: #60646c;
-    --accent: #12bf60;
+    --accent: var(--vigil-green-light);
     --accent-fill: var(--accent);
     --accent-fill-hover: var(--accent-hover);
     --accent-hover: #0eac54;

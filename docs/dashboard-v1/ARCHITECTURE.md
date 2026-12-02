@@ -82,6 +82,14 @@ phases (domains, Stripe, Vercel, Requests, Leads, Insights, Virtue) must respect
 
 ---
 
+### Workspace brand theming
+
+A workspace can reflect the business’s website palette through accent colors on active navigation, primary actions, selected controls, and selected cards and charts. The home story and Vigil product preview demonstrate the feature with Northline Studio’s cobalt. Both light and dark appearance modes use neutral dashboard surfaces and typography. The preview declares the workspace with `data-workspace-brand` in `components/site/VigilWorkspacePreview.tsx`. Its light and dark palettes live in `components/site/vigil-workspace-preview.module.css`.
+
+The customer-facing rollout should build on the existing published-site accent lookup in `lib/vigil/queries/overview-palette.ts` and fall back to the default Vigil palette when a workspace has no published brand. Derive accessible accent text, outlines, tints, and action colors for both appearance modes. Keep colors for confirmations, pending states, and warnings consistent across workspaces. Virtue uses its own green identity and high-contrast speech bubble in both themes.
+
+---
+
 ## 3. Domain model
 
 ```

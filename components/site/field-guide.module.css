@@ -24,6 +24,13 @@
   gap: clamp(2rem, 6vw, 6rem);
 }
 
+.workspaceMasthead { padding-block-start: clamp(4.9rem, 6.4vw, 5.9rem); background: radial-gradient(ellipse at 54% 69%, rgba(var(--accent-rgb), .075), transparent 67%); }
+.workspaceHero { display: grid; width: min(100% - clamp(2rem, 5vw, 5rem), 94rem); gap: clamp(1.1rem, 2.6vw, 2.25rem); }
+.workspaceIntro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end; gap: 1rem clamp(1.5rem, 5vw, 4rem); }
+.workspaceIntro .title { max-width: 21ch; margin: .45rem 0 0; font-size: clamp(2rem, 4vw, 3.7rem); }
+.workspaceIntro .lead { font-size: clamp(.9rem, 1.26vw, 1.05rem); }
+.workspaceIntro .actions { margin-top: .9rem; }
+
 .marker, .label {
   font: 500 .69rem/1.5 var(--font-jetbrains-mono), monospace;
   letter-spacing: .11em;
@@ -126,25 +133,6 @@
 .serviceRow > svg { align-self: start; margin-top: .18rem; color: var(--guide-accent); }
 .serviceRow .textLink { min-height: 2.5rem; }
 
-.window {
-  overflow: hidden;
-  border: 1px solid var(--guide-rule);
-  border-radius: .55rem;
-  background: var(--bg-section-alt);
-}
-
-.windowBar {
-  display: flex;
-  min-height: 2.25rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: .55rem;
-  padding: .5rem .8rem;
-  border-bottom: 1px solid var(--guide-rule);
-}
-
-.windowBar svg { flex: none; color: var(--guide-accent); }
-.windowBar .label { font-size: .62rem; letter-spacing: .07em; }
 .hub { position: relative; }
 .hubMark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hubCaption { text-align: center; margin-top: .5rem; }
@@ -197,28 +185,6 @@
 .checklist li::marker { color: var(--text-secondary); font: 500 .72rem var(--font-jetbrains-mono), monospace; }
 .checklist strong { color: var(--text-primary); font-weight: 600; }
 
-.sample { padding: .85rem clamp(.8rem, 2vw, 1.25rem) .35rem; }
-.sampleHeading { display: flex; justify-content: space-between; align-items: baseline; gap: .35rem .8rem; flex-wrap: wrap; margin-block: .1rem .65rem; }
-.sampleHeading strong { font-size: 1.02rem; font-weight: 600; }
-
-.sampleRow {
-  display: grid;
-  grid-template-columns: 1.2rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: .5rem;
-  min-height: 3.6rem;
-  padding: .6rem 0;
-  border-top: 1px solid var(--guide-rule);
-  font-size: .84rem;
-}
-
-.sampleRow:hover strong { text-decoration: underline; text-decoration-color: var(--guide-accent); text-underline-offset: .25em; }
-.sampleRow strong, .sampleRow small { display: block; }
-.sampleRow strong { font-weight: 600; }
-.sampleRow small { font-size: .73rem; color: var(--text-secondary); }
-.sampleRow > svg { color: var(--guide-accent); }
-.sampleRow > .label { font-size: .61rem; letter-spacing: .05em; text-align: right; }
-
 .featureRows { border-top: 1px solid var(--guide-rule); }
 
 .featureRow {
@@ -259,59 +225,6 @@
 .close .heading { margin-block: .4rem .5rem; }
 .close .actions { margin: 0; }
 
-.stackScene { perspective: 900px; }
-
-.stack {
-  --stack-step: 3rem;
-  --stack-offset: clamp(.65rem, 2vw, 1.25rem);
-  display: grid;
-  isolation: isolate;
-  perspective: 850px;
-  padding-top: calc(2 * var(--stack-step));
-  margin-right: calc(2 * var(--stack-offset));
-  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform .28s ease-out;
-}
-
-.stackLayer {
-  grid-area: 1 / 1;
-  z-index: calc(var(--stack-count, 3) - var(--depth));
-  --parallax-weight: max(0, calc(2 - var(--depth)));
-  --layer-x: calc(var(--depth) * var(--stack-offset));
-  --layer-y: calc(-1 * var(--depth) * var(--stack-step));
-  transform: translate3d(
-    calc(var(--layer-x) + var(--parallax-x, 0px) * var(--parallax-weight)),
-    calc(var(--layer-y) + var(--parallax-y, 0px) * var(--parallax-weight)),
-    calc(-25px * var(--depth))
-  );
-  transition: transform .46s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease;
-}
-
-.stackLayer[data-front="true"] { box-shadow: 0 1rem 2.5rem rgb(0 0 0 / .14); }
-.stackButton { width: 100%; min-height: var(--stack-step); text-align: left; font-size: .85rem; font-weight: 600; cursor: pointer; }
-.stackButton small { margin-right: .35rem; }
-.stackButton:hover { background: var(--bg-surface-soft); }
-.stackButton:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -4px; border-radius: .45rem; }
-.stackCaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 .65rem;
-  margin-top: .5rem;
-}
-
-.stackToggle {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: .35rem;
-  cursor: pointer;
-}
-
-.stackToggle svg { color: var(--guide-accent); }
-.stackToggle:hover { color: var(--text-primary); }
-
 .planScroll {
   /* Keep the sticky feature column's overflow inside the table during its reveal. */
   contain: layout;
@@ -343,14 +256,12 @@
   .planMatrix th:first-child { width: clamp(9rem, 31vw, 13rem); border-right: 1px solid var(--guide-rule); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stack { transform: none; transition: none; }
-  .stackLayer { transform: translate(var(--layer-x), var(--layer-y)); transition: none; }
-  .stackToggle { display: none; }
-}
-
 @media (max-width: 47.99rem) {
-  .heroSplit, .bandIntro { grid-template-columns: minmax(0, 1fr); }
+  .heroSplit, .bandIntro, .workspaceIntro { grid-template-columns: minmax(0, 1fr); }
+  .workspaceMasthead { padding-block-start: 4.15rem; }
+  .workspaceHero { gap: 1.15rem; }
+  .workspaceIntro { gap: .65rem; }
+  .workspaceIntro .actions { margin-top: .95rem; }
   .stageIndex a { flex-direction: column; justify-content: center; gap: .25rem; padding: .55rem .1rem; font-size: .76rem; }
   .stageIndex .label { display: none; }
   .stage { grid-template-columns: minmax(0, 1fr); }
@@ -360,11 +271,6 @@
   .serviceRow { grid-template-columns: 1.25rem minmax(0, 1fr); gap: .35rem .65rem; }
   .serviceRow > .body, .serviceRow > .textLink { grid-column: 2; }
   .featureRow, .managed { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 23rem) {
-  .sampleRow { grid-template-columns: 1rem minmax(0, 1fr); }
-  .sampleRow > .label { grid-column: 2; text-align: left; }
 }
 
 /* The same entrance as the Websites page, with static content when motion is off. */

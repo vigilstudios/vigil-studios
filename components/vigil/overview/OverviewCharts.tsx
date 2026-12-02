@@ -48,16 +48,18 @@ export function TrendChart({
   view,
   label,
   color = "var(--accent)",
+  fitHeight = false,
 }: {
   points: SeriesPoint[];
   view: ChartView;
   label: string;
   color?: string;
+  fitHeight?: boolean;
 }) {
   const gradient = useId().replace(/:/g, "");
   const [selected, setSelected] = useState<number | null>(null);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
-  const measured = useElementBox(host, "width");
+  const measured = useElementBox(host, fitHeight ? "both" : "width");
   const active =
     selected !== null && selected < points.length ? selected : null;
   const point = active === null ? null : points[active];
@@ -83,18 +85,19 @@ export function TrendChart({
         </table>
       </div>
     );
-  const width = measured.width || 300,
-    height = 180,
-    left = 0,
-    right = 0,
-    top = 16,
-    bottom = 26;
-  const plotWidth = width - left - right,
-    plotHeight = height - top - bottom;
+  const width = measured.width || 300;
+  const height = Math.min(measured.height || 180, 180);
+  const compact = height < 180;
   const maximum = Math.max(
     4,
     Math.ceil(Math.max(...points.map((p) => p.value), 0) / 4) * 4,
   );
+  const left = compact ? String(maximum).length * 7 + 4 : 0;
+  const right = 0;
+  const top = compact ? 12 : 16;
+  const bottom = compact ? 16 : 26;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
   const bucketWidth = plotWidth / Math.max(1, points.length);
   const x = (i: number) =>
     left +
@@ -156,9 +159,9 @@ export function TrendChart({
               strokeDasharray="3 5"
             />
             <text
-              x={left + 1}
+              x={compact ? left - 3 : left + 1}
               y={y((maximum * tick) / 4) - 4}
-              textAnchor="start"
+              textAnchor={compact ? "end" : "start"}
               fill="var(--text-secondary)"
               fontSize="12"
             >

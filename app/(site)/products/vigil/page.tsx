@@ -32,20 +32,24 @@ export default async function VigilPage() {
   return (
     <>
       <div className={`${styles.page} relative z-[1]`}>
-        <header className={styles.masthead}>
-          <div className={`${styles.wrap} ${styles.heroSplit}`}>
-            <Reveal className={styles.fade}>
-              <p className={styles.marker}><Link href="/products" className="hover:underline">Products</Link> / Vigil</p>
-              <h1 className={styles.title}>Your business, together in Vigil</h1>
-              <p className={styles.lead}>Your website is the foundation. Manage customer inquiries, bookings, products, and day-to-day updates in a business platform built around you.</p>
-              <div className={styles.actions}>
-                <PrimaryLink href="/pricing?tab=subscriptions" className="gap-2">Compare Vigil plans <ArrowRight size={16} aria-hidden /></PrimaryLink>
-                <a href="#workspace" className={styles.textLink}>Explore the dashboard <ArrowDown size={15} aria-hidden /></a>
+        <header className={`${styles.masthead} ${styles.workspaceMasthead}`}>
+          <div className={`${styles.wrap} ${styles.workspaceHero}`}>
+            <Reveal className={`${styles.fade} ${styles.workspaceIntro}`}>
+              <div>
+                <p className={styles.marker}><Link href="/products" className="hover:underline">Products</Link> / Vigil</p>
+                <h1 className={styles.title}>Your business, together in Vigil</h1>
+              </div>
+              <div>
+                <p className={styles.lead}>Your website is the foundation. Manage customer inquiries, bookings, products, and day-to-day updates in a business platform built around you.</p>
+                <div className={styles.actions}>
+                  <PrimaryLink href="/pricing?tab=subscriptions" className="gap-2">Compare Vigil plans <ArrowRight size={16} aria-hidden /></PrimaryLink>
+                  <a href="#dashboard-preview" className={styles.textLink}>Explore the dashboard <ArrowDown size={15} aria-hidden /></a>
+                </div>
               </div>
             </Reveal>
-            <Reveal className={styles.fade} delay={0.1}>
+            <div id="dashboard-preview" className="min-w-0">
               <VigilWorkspacePreview />
-            </Reveal>
+            </div>
           </div>
         </header>
 
