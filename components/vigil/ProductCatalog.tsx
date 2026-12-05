@@ -1,12 +1,84 @@
 'use client';
+
 /* eslint-disable @next/next/no-img-element -- Authorized signed catalog images. */
 import Link from 'next/link';
-import {useState} from 'react';
-import {Package,Search} from 'lucide-react';
-import {productHref,type CatalogProduct} from '@/lib/vigil/products/contract';
-export function ProductCatalog({collections,products,canWrite}:{collections:{id:string;label:string}[];products:CatalogProduct[];canWrite:boolean}){
- const [search,setSearch]=useState(''),[status,setStatus]=useState('all'),[category,setCategory]=useState(''),[sort,setSort]=useState('order'),[page,setPage]=useState(1);
- const categories=[...new Set(products.flatMap(r=>r.category?[r.category]:[]))];
- const results=products.filter(r=>(status==='all'?r.status!=='archived':r.status===status)&&(!category||r.category===category)&&`${r.title} ${r.description}`.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==='az'?a.title.localeCompare(b.title):sort==='za'?b.title.localeCompare(a.title):0);const pages=Math.max(1,Math.ceil(results.length/25)),current=Math.min(page,pages);
- return <section className="products-panel products-catalog"><header><div><h2>Product catalog <span>{products.filter(r=>r.status!=='archived').length}</span></h2><p>Manage listings, media, pricing labels and publication.</p></div>{collections.map(c=><Link className="lead-button" key={c.id} href={productHref(c.id)}>{canWrite?'Manage':'Open'} {collections.length===1?'catalog':c.label} →</Link>)}</header><div className="products-controls"><label className="products-search"><Search size={16}/><span className="lead-sr-only">Search products</span><input type="search" placeholder="Search products…" value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}}/></label><label><span className="lead-sr-only">Status</span><select value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}>{['all','published','draft','archived'].map(v=><option key={v} value={v}>{v==='all'?'All statuses':v[0].toUpperCase()+v.slice(1)}</option>)}</select></label><label><span className="lead-sr-only">Category</span><select value={category} onChange={e=>{setCategory(e.target.value);setPage(1);}}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label><label><span className="lead-sr-only">Sort</span><select value={sort} onChange={e=>{setSort(e.target.value);setPage(1);}}><option value="order">Catalog order</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></label></div><div className="products-table-scroll"><table><thead><tr><th>Product</th><th>Category / collection</th><th>Price</th><th>Status</th></tr></thead><tbody>{results.slice((current-1)*25,current*25).map(r=><tr key={`${r.collectionId}:${r.id}`}><td><Link className="product-title" href={r.href}>{r.image?<img src={r.image} alt="" loading="lazy"/>:<span className="product-placeholder"><Package size={20}/></span>}<span><strong>{r.title||'Untitled product'}</strong><small>Native catalog</small></span></Link></td><td>{r.category||'Uncategorized'}<small>{collections.find(c=>c.id===r.collectionId)?.label}</small></td><td>{r.priceLabel||'Not set'}</td><td><span className="product-status" data-status={r.status}>{r.status}</span></td></tr>)}</tbody></table></div>{!results.length&&<div className="products-empty"><Package size={28}/><h3>{products.length?'No products match these filters':'Your catalog is ready for its first product'}</h3><p>{products.length?'Try another search or status.':canWrite?'Open Manage catalog to add a listing.':'A catalog editor can add the first product.'}</p></div>}<footer><span>{results.length} products · Page {current} of {pages}</span><div><button disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><button disabled={current===pages} onClick={()=>setPage(current+1)}>Next</button></div></footer></section>;
+import { useState } from 'react';
+import { Package, Search } from 'lucide-react';
+import { productHref, type CatalogProduct } from '@/lib/vigil/products/contract';
+
+const pageSize = 25;
+const statusOptions = ['All statuses', 'Published', 'Draft', 'Archived'] as const;
+
+export function ProductCatalog({ collections, products, canWrite }: {
+  collections: { id: string; label: string }[];
+  products: CatalogProduct[];
+  canWrite: boolean;
+}) {
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all statuses');
+  const [category, setCategory] = useState('');
+  const [sort, setSort] = useState('order');
+  const [page, setPage] = useState(1);
+  const categories = [...new Set(products.flatMap(product => product.category ? [product.category] : []))];
+  const collectionNames = new Map(collections.map(collection => [collection.id, collection.label]));
+  const query = search.trim().toLowerCase();
+  const results = products.filter(product => (
+    (status === 'all statuses' ? product.status !== 'archived' : product.status === status)
+    && (!category || product.category === category)
+    && `${product.title} ${product.description}`.toLowerCase().includes(query)
+  ));
+  if (sort !== 'order') results.sort((first, second) => (
+    sort === 'az' ? first.title.localeCompare(second.title) : second.title.localeCompare(first.title)
+  ));
+  const pages = Math.max(1, Math.ceil(results.length / pageSize));
+  const current = Math.min(page, pages);
+
+  return <section className="products-panel products-catalog" aria-labelledby="product-catalog-heading">
+    <header>
+      <div>
+        <h2 id="product-catalog-heading"><Package size={17} aria-hidden="true" /> Product catalog</h2>
+        <p>Manage listings, media, pricing labels and publication.</p>
+      </div>
+      {collections.length === 1 && <Link className="lead-button products-manage" href={productHref(collections[0].id)}>
+        {canWrite ? 'Manage catalog' : 'Open catalog'} →
+      </Link>}
+    </header>
+    <div className="products-controls" role="search" aria-label="Filter products">
+      <label className="products-search"><Search size={15} aria-hidden="true" />
+        <span className="lead-sr-only">Search products</span>
+        <input type="search" placeholder="Search products…" value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} />
+      </label>
+      <label><span className="lead-sr-only">Status</span><select value={status} onChange={event => { setStatus(event.target.value); setPage(1); }}>
+        {statusOptions.map(label => <option key={label} value={label.toLowerCase()}>{label}</option>)}
+      </select></label>
+      <label><span className="lead-sr-only">Category</span><select value={category} onChange={event => { setCategory(event.target.value); setPage(1); }}>
+        <option value="">All categories</option>{categories.map(label => <option key={label}>{label}</option>)}
+      </select></label>
+      <label><span className="lead-sr-only">Sort</span><select value={sort} onChange={event => { setSort(event.target.value); setPage(1); }}>
+        <option value="order">Catalog order</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option>
+      </select></label>
+    </div>
+    <div className="products-table-scroll"><table>
+      <thead><tr><th scope="col">Product</th><th scope="col">Category / collection</th><th scope="col">Price</th><th scope="col">Status</th></tr></thead>
+      <tbody>{results.slice((current - 1) * pageSize, current * pageSize).map(product => <tr key={`${product.collectionId}:${product.id}`}>
+        <td><Link className="product-title" href={product.href}>
+          {product.image ? <img src={product.image} alt="" loading="lazy" width={44} height={44} />
+            : <span className="product-placeholder"><Package size={18} aria-hidden="true" /></span>}
+          <span><strong>{product.title || 'Untitled product'}</strong><small>{product.category || collectionNames.get(product.collectionId)}</small></span>
+        </Link></td>
+        <td>{product.category || 'Uncategorized'}<small>{collectionNames.get(product.collectionId)}</small></td>
+        <td>{product.priceLabel || 'Not set'}</td>
+        <td><span className="product-status" data-status={product.status}>{product.status}</span></td>
+      </tr>)}</tbody>
+    </table></div>
+    {!results.length && <div className="products-empty">
+      <Package size={28} aria-hidden="true" />
+      <h3>{products.length ? 'No products match these filters' : 'Your catalog is ready for its first product'}</h3>
+      <p>{products.length ? 'Try another search or status.' : canWrite ? 'Open a collection to add a product.' : 'A catalog editor can add the first product.'}</p>
+    </div>}
+    <footer><span role="status">{results.length} products · Page {current} of {pages}</span>
+      <div><button type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button>
+        <button type="button" disabled={current === pages} onClick={() => setPage(current + 1)}>Next</button></div>
+    </footer>
+  </section>;
 }

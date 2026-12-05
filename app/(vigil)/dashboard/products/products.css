@@ -4,3 +4,81 @@
 .products-hub :is(a,button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:3px}.product-title>span:last-child{min-width:0;overflow-wrap:anywhere}.products-hub>form{display:flex;align-items:center;gap:10px;margin-bottom:16px}.products-hub>form label{display:flex;align-items:center;gap:10px;font-size:12px}.products-hub>form button{padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-size:12px}.products-tabs{overflow-x:auto;white-space:nowrap}
 
 .product-booking-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:18px 0}.product-booking-form label{display:grid;gap:8px;font-size:12px;min-width:180px;max-width:100%}.product-booking-form select{padding:9px 12px;border:1px solid var(--border);border-radius:7px;background:var(--bg-primary);color:var(--text-primary);min-height:38px}
+
+.products-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(215px, .33fr);
+  align-items: start;
+  gap: 16px;
+  container-type: inline-size;
+}
+.products-workspace > .products-catalog,
+.products-context > .products-panel { margin: 0; }
+.products-context { display: grid; gap: 12px; min-width: 0; }
+.products-context-card { padding: 16px; }
+.products-context-card h2,
+.products-catalog h2 { display: flex; align-items: center; gap: 9px; font-size: 15px; }
+.products-context-card h2 svg,
+.products-catalog h2 svg { color: var(--accent); flex-shrink: 0; }
+.products-context-card .products-context-site {
+  margin: 14px 0 5px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-primary));
+  color: var(--text-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.products-context-card dl,
+.products-context-card ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.products-context-card dl > div,
+.products-context-card li > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 12px;
+}
+.products-context-card dl > div + div,
+.products-context-card li + li { border-top: 1px solid var(--border); }
+.products-context-card :is(dt, li span:last-child) { color: var(--text-secondary); }
+.products-context-card li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.products-context-card li span:last-child { flex: none; }
+.products-catalog > header { padding: 16px; }
+.products-catalog header p { margin-bottom: 0; }
+.products-catalog .products-manage { margin-left: auto; white-space: nowrap; }
+.products-controls { gap: 8px; padding: 0 16px 14px; }
+.products-search { position: relative; min-width: 150px; }
+.products-search svg { position: absolute; left: 11px; color: var(--text-secondary); pointer-events: none; }
+.products-search input { padding-left: 34px; }
+.products-catalog :is(th, td) { padding-inline: 16px; }
+.products-catalog td { padding-block: 10px; }
+.products-catalog tbody tr:is(:hover, :focus-within) { background-color: var(--bg-surface-soft); }
+.product-title { min-width: 137px; }
+.product-title img, .product-placeholder { flex: 0 0 34px; width: 34px; height: 34px; }
+.product-status[data-status="draft"] {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--status-away, #d9a23b) 13%, var(--bg-primary));
+}
+.product-status[data-status="archived"] { color: var(--text-secondary); background: var(--bg-surface-soft); }
+.products-catalog footer { padding: 12px 16px; }
+@container (max-width: 850px) {
+  .products-catalog :is(th, td):nth-child(2) { display: none; }
+}
+@media (max-width: 1020px) {
+  .products-workspace { grid-template-columns: minmax(0, 1fr); }
+  .products-context { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+}
+@media (max-width: 640px) {
+  .products-catalog td { padding: 0; }
+  .products-catalog td:nth-child(3) { padding-left: 46px; }
+  .products-catalog .products-manage { margin-left: 0; }
+  .products-controls select { padding-inline: 8px 3px; }
+}
+@media (max-width: 360px) {
+  .products-controls > label:not(.products-search) { flex-basis: calc(50% - 4px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .products-catalog tbody tr { transition: background-color 160ms ease; }
+}

@@ -125,6 +125,7 @@ export function BookingCalendar({
         className={`bc-event ${compact ? "bc-event-compact" : ""}`}
         data-status={e.status}
         data-selected={e.id === selected}
+        aria-current={e.id === selected ? "true" : undefined}
         onClick={() => selectAppointment(e.id)}
         title={`${e.service} · ${e.name} · ${time(e.start)}–${time(e.end)} · ${timeZone} · ${e.status}`}
         aria-label={`${e.service} with ${e.name}, ${time(e.start)} to ${time(e.end)}, ${timeZone}, ${e.status}`}
@@ -404,7 +405,7 @@ export function BookingCalendar({
           )}
           <footer className="bc-legend">
             <span>
-              <i />
+              <i data-confirmed />
               Confirmed
             </span>
             <span>
@@ -419,7 +420,9 @@ export function BookingCalendar({
             <span>APPOINTMENT DETAILS</span>
             <small>Select an appointment to manage it</small>
           </header>
-          {(visible.some((e) => e.id === selected) ? detail : null) ?? (
+          {detail && visible.some((e) => e.id === selected) ? (
+            <div className="dashboard-context-enter" key={selected}>{detail}</div>
+          ) : (
             <div className="bc-empty">
               <CalendarDays />
               <p>No appointment selected</p>
@@ -440,7 +443,7 @@ export function BookingCalendar({
         >
           <X size={18} />
         </button>
-        {detail}
+        {detail && <div className="dashboard-context-enter" key={selected}>{detail}</div>}
       </dialog>
     </section>
   );

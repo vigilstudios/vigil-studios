@@ -47,7 +47,14 @@ export function LeadHubView({ data, filters, Link, preferenceForms, replyPrefere
         </section>;
       }) : <div className="lead-empty"><Settings2 size={25} aria-hidden="true" /><h3>Contact setup is on its way</h3><p>Vigil will connect your website’s inquiry form. Its notification preferences will appear here.</p><Link className="lead-button" href="/dashboard/website">View your website<ArrowRight size={14} aria-hidden="true" /></Link></div>}
       <p className="lead-footnote">Reply preferences are personal. Website settings control inquiry notifications. No automatic replies are sent to visitors.</p>
-    </section> : <div className="lead-inbox-layout"><section className="lead-inbox-card" aria-labelledby="lead-inquiries-title"><div className="lead-section-heading"><div><h2 id="lead-inquiries-title">Customer inquiries<span className="lead-heading-count">{data.count}</span></h2><p>Good conversations start here.</p></div></div>
+    </section> : <div className="lead-inbox-layout"><section className="lead-inbox-card" aria-labelledby="lead-inquiries-title"><div className="lead-section-heading"><div><h2 id="lead-inquiries-title">Customer inquiries<span className="lead-heading-count">{data.count}</span></h2></div></div>
+      {data.settings.length > 0 && <div className="lead-capture-strip">
+        <Globe size={15} aria-hidden="true" />
+        <span>{data.sites.length === 1 ? data.sites[0].name : 'Website forms'}</span>
+        <Link href={leadHubHref({ ...filters, view: 'settings', page: 1 })} className="lead-status" data-tone={connected.length ? 'good' : 'neutral'}>
+          <span aria-hidden="true" />{connected.length === 1 ? 'Capturing inquiries' : connected.length > 1 ? `${connected.length} sites connected` : 'Awaiting activation'}
+        </Link>
+      </div>}
       <form className="lead-toolbar" action="/dashboard/leads" role="search" aria-label="Search website inquiries">
         {['period','product','collection'].map(key=>filters[key as keyof LeadFilters]&&<input type="hidden" name={key} key={key} value={String(filters[key as keyof LeadFilters])}/>)}
         {filters.view === 'unread' && <input type="hidden" name="view" value="unread" />}
@@ -72,7 +79,7 @@ export function LeadHubView({ data, filters, Link, preferenceForms, replyPrefere
         </div>}
         <footer className="lead-pagination"><span>{pageEmpty ? `${data.count} inquiries · no results on this page` : data.count ? `${(data.page - 1) * 25 + 1}–${Math.min(data.page * 25, data.count)} of ${data.count}` : '0 inquiries'}</span><nav aria-label="Inquiry pagination">{data.page > 1 && <Link href={leadHubHref({ ...filters, page: data.page - 1 })}><ArrowLeft size={14} aria-hidden="true" />Previous</Link>}{data.page * 25 < data.count && <Link href={leadHubHref({ ...filters, page: data.page + 1 })}>Next<ArrowRight size={14} aria-hidden="true" /></Link>}</nav></footer>
       </section>
-      <aside className="lead-secondary"><section className="lead-recent"><header><h2><span className="lead-recent-dot"/>Recent activity</h2><Bell size={17} aria-hidden="true"/></header><p>From your website to your workspace.</p><div>{(data.activity??data.leads.slice(0,4)).map(lead=><Link className="lead-recent-event" href={`/dashboard/leads/${lead.id}?${new URLSearchParams({back:leadHubHref(filters)})}`} key={lead.id}><span className="lead-recent-icon"><Mail size={18}/></span><span><strong>{(lead.contact as {name?:string}).name||'Website visitor'}</strong><span>{sourceLabel(lead.source)}</span><time dateTime={lead.received_at}>{formatDateTime(lead.received_at)}</time></span></Link>)}</div>{!(data.activity??data.leads).length&&<p>No arrivals in this period.</p>}<footer><Sparkles size={22}/><div><strong>{data.total??data.count} conversations</strong><span>In the selected period.</span></div></footer></section><ProductSpotlight products={data.spotlight??[]} filters={filters} Link={Link}/></aside>
+      <aside className="lead-secondary"><section className="lead-recent"><header><h2><span className="lead-recent-dot"/>Recent activity</h2><Bell size={17} aria-hidden="true"/></header><div>{(data.activity??data.leads.slice(0,4)).map(lead=><Link className="lead-recent-event" href={`/dashboard/leads/${lead.id}?${new URLSearchParams({back:leadHubHref(filters)})}`} key={lead.id}><span className="lead-recent-icon"><Mail size={18} aria-hidden="true"/></span><span><strong>{(lead.contact as {name?:string}).name||'Website visitor'}</strong><span>{sourceLabel(lead.source)}</span><time dateTime={lead.received_at}>{formatDateTime(lead.received_at)}</time></span></Link>)}</div>{!(data.activity??data.leads).length&&<p>No arrivals in this period.</p>}<footer><Sparkles size={22} aria-hidden="true"/><div><strong>{data.total??data.count} conversations</strong><span>In the selected period.</span></div></footer></section><ProductSpotlight products={data.spotlight??[]} filters={filters} Link={Link}/></aside>
     </div>}
   </div>;
 }

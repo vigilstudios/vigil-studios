@@ -131,7 +131,7 @@ export default async function BookingsPage({
       ) : (
         <>
           <div
-            className="booking-toolbar"
+            className="booking-toolbar booking-site-toolbar"
             data-online={Boolean(data.settings?.enabled && data.eligible)}
           >
             {data.sites.length === 1 ? (
