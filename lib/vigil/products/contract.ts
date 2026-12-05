@@ -21,7 +21,7 @@ export type CatalogProduct = {
   description: string;
   category: string;
   priceLabel: string;
-  status: 'draft' | 'published' | 'archived';
+  status: 'draft' | 'published' | 'saved' | 'archived';
   image: string | null;
   href: string;
   sku?: string | null;

@@ -60,6 +60,7 @@ target -f "$ROOT/supabase/test/blog-images.test.sql"
 echo "▸ content hub assertions"
 target -f "$ROOT/supabase/test/content-hub.test.sql"
 target -f "$ROOT/supabase/test/products-brand.test.sql"
+target -f "$ROOT/supabase/test/workspace-products.test.sql"
 
 echo "▸ domain handoff assertions"
 target -f "$ROOT/supabase/test/domain-handoff.test.sql"

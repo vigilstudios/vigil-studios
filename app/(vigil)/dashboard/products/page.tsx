@@ -4,6 +4,7 @@ import { LayoutGrid, Store } from 'lucide-react';
 import { DashboardHeading } from '@/components/vigil/DashboardHeading';
 import { CommerceCatalog } from '@/components/vigil/CommerceCatalog';
 import { ProductCatalog } from '@/components/vigil/ProductCatalog';
+import { WorkspaceProductCatalog } from '@/components/vigil/WorkspaceProductCatalog';
 import { getProductWorkspace } from '@/lib/vigil/products/service';
 import { productHref } from '@/lib/vigil/products/contract';
 import { draftRecordIds } from '@/lib/vigil/content/drafts';
@@ -23,6 +24,7 @@ export default async function Products({ searchParams }: {
   const view = typeof params.view === 'string' ? params.view : undefined;
   const { ctx, site, sites, collections, allowed, canWrite } = await getProductWorkspace(website);
   if (website && !site) notFound();
+  if (!site?.products.enabled) return <WorkspaceProductCatalog ctx={ctx} />;
 
   const productSites = sites.filter(candidate => candidate.products.enabled);
   const shopify = site?.products.commerce && site.products.live && !ctx.isImpersonating;
@@ -60,7 +62,8 @@ export default async function Products({ searchParams }: {
 
   return <div className="products-hub">
     <DashboardHeading title="Products" description="Manage the products on your website."
-      actions={site && <span className="products-tier">{site.products.commerce ? 'Commerce Pro eligible' : 'Products Lite'}</span>} />
+      actions={<><span className="products-tier">{site.products.commerce ? 'Commerce Pro eligible' : 'Products Lite'}</span>
+        <Link className="lead-button" href="/dashboard/products/native">Vigil catalog</Link></>} />
     {productSites.length > 1 && <form>
       <label>Website <select name="website" defaultValue={site?.id}>
         {productSites.map(candidate => <option value={candidate.id} key={candidate.id}>{candidate.name}</option>)}
@@ -68,10 +71,7 @@ export default async function Products({ searchParams }: {
       <input type="hidden" name="view" value={activeView} />
       <button>Open</button>
     </form>}
-    {!site?.products.enabled ? <section className="products-panel">
-      <h2>Set up your product catalog</h2><p>Add a catalog to your Vigil website so you can publish photos, descriptions and prices from Products.</p>
-      <Link href="/dashboard/requests">Request catalog setup</Link>
-    </section> : !allowed ? <section className="products-panel">
+    {!allowed ? <section className="products-panel">
       <h2>{site.products.native ? 'Products opens at launch' : 'Products access'}</h2>
       <p>Products Lite is included with Professional websites on Basic, and Express websites on Care or higher. Commerce Pro starts with Professional and Care.</p>
       <p>Your saved catalog and published website are retained.</p><Link href="/dashboard/billing">View your subscription</Link>

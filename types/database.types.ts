@@ -153,6 +153,60 @@ export type Database = {
           },
         ]
       }
+      workspace_products: {
+        Row: {
+          id: string
+          organization_id: string
+          title: string
+          description: string
+          category: string
+          price_label: string
+          photo_path: string | null
+          photo_bytes: number
+          revision: number
+          archived_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          organization_id: string
+          title: string
+          description?: string
+          category?: string
+          price_label?: string
+          photo_path?: string | null
+          photo_bytes?: number
+          revision?: number
+          archived_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          title?: string
+          description?: string
+          category?: string
+          price_label?: string
+          photo_path?: string | null
+          photo_bytes?: number
+          revision?: number
+          archived_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_products_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_brands: {
         Row: {
           organization_id: string
@@ -4686,6 +4740,22 @@ export type Database = {
           p_website: string
         }
         Returns: string
+      }
+      save_workspace_product: {
+        Args: {
+          p_actor: string
+          p_archived: boolean
+          p_category: string
+          p_description: string
+          p_id: string
+          p_organization: string
+          p_photo_bytes?: number
+          p_photo_path?: string
+          p_price_label: string
+          p_revision: number
+          p_title: string
+        }
+        Returns: number
       }
       website_product_access: { Args: { p_website: string }; Returns: Json }
       list_customer_accounts: {

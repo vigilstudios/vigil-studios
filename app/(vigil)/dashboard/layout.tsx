@@ -1,4 +1,3 @@
-import {productSites} from "@/lib/vigil/products/service";
 import {getWorkspaceBrand,fallbackBrand} from "@/lib/vigil/brand/service";
 import {getOverviewPalette} from "@/lib/vigil/queries/overview-palette";
 import { contentSites } from "@/lib/vigil/content/service";
@@ -73,7 +72,6 @@ export default async function DashboardLayout({
     ]);
     const [brand, accent] = await Promise.all([getWorkspaceBrand(client,ctx.organization.id), liveSite ? getOverviewPalette(client,ctx.organization.id,liveSite.id) : Promise.resolve(null)]);
     workspaceBrand = { name: liveSite?.name ?? ctx.organization.name, iconUrl:brand?.logo_url??iconUrl, theme:brand??{...fallbackBrand,primary_color:accent??fallbackBrand.primary_color} };
-    const catalogSites=await productSites(client,ctx.organization.id,contentWebsites);
     const contentAccess = contentWebsites.some((site) => site.access),
       contentLaunchLocked =
         !contentAccess && contentWebsites.some((site) => site.eligible);
@@ -308,7 +306,7 @@ export default async function DashboardLayout({
                 },
               ]
             : []),
-          ...(catalogSites.some(s=>s.products.enabled) ? [{href:"/dashboard/products",label:"Products",icon:"products" as const,locked:!catalogSites.some(s=>s.products.native)}] : []),
+          { href: "/dashboard/products", label: "Products", icon: "products" as const },
           {
             href: "/dashboard/insights",
             label: "Insights",
