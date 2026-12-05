@@ -1,0 +1,2 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
+export default function Loading(){return <div><DashboardHeading title="Products" description="One home for the products on your website."/><section role="status" aria-live="polite" className="dashboard-state"><p>Loading your catalog…</p><div className="dashboard-skeleton" aria-hidden="true"/><div className="dashboard-skeleton" aria-hidden="true"/><div className="dashboard-skeleton" aria-hidden="true"/></section></div>;}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { createClient } from "@/lib/supabase/browser";
+import { dashboardHasUnsavedDraft } from "./DraftNavigation";
 import { TopbarActions } from "./AppFrame";
 import { createDashboardRefreshController, dashboardAutoRefreshEnabled } from "@/lib/vigil/dashboard-refresh";
 
@@ -16,6 +17,9 @@ type ConnectionState = "connecting" | "live" | "offline";
 
 const organizationTables = [
   "audit_events",
+  "leads",
+  "lead_events",
+  "workspace_brands",
   "change_requests",
   "deployments",
   "domains",
@@ -58,7 +62,7 @@ export function LiveDashboardSync({ scope }: { scope: Scope }) {
     if (!automatic) return;
     const controller = createDashboardRefreshController({
       refresh,
-      isVisible: () => document.visibilityState === "visible",
+      isVisible: () => document.visibilityState === "visible" && !dashboardHasUnsavedDraft() && !document.activeElement?.matches("input,textarea,select,[contenteditable=true]") && !document.getSelection()?.toString(),
       isOnline: () => navigator.onLine,
     });
     const supabase = createClient();
@@ -88,6 +92,15 @@ export function LiveDashboardSync({ scope }: { scope: Scope }) {
     window.addEventListener("focus", controller.wake);
     window.addEventListener("online", controller.wake);
     document.addEventListener("visibilitychange", refreshWhenVisible);
+    // Focus has settled by the next frame, including a transfer to another field.
+    let focusFrame = 0;
+    const wakeAfterFocus = () => {
+      window.cancelAnimationFrame(focusFrame);
+      focusFrame = window.requestAnimationFrame(controller.wake);
+    };
+    document.addEventListener("focusout", wakeAfterFocus);
+    document.addEventListener("selectionchange", controller.wake);
+    window.addEventListener("vigil:drafts", controller.wake);
     const fallback = window.setInterval(controller.poll, 60_000);
 
     return () => {
@@ -96,6 +109,10 @@ export function LiveDashboardSync({ scope }: { scope: Scope }) {
       window.removeEventListener("focus", controller.wake);
       window.removeEventListener("online", controller.wake);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("focusout", wakeAfterFocus);
+      document.removeEventListener("selectionchange", controller.wake);
+      window.removeEventListener("vigil:drafts", controller.wake);
       void supabase.removeChannel(channel);
     };
   }, [automatic, refresh, kind, organizationId, userId]);

@@ -1,11 +1,12 @@
 "use client";
 import { createContext, useContext, useId, useState, type CSSProperties, type ReactNode } from "react";
+import type { InquiryProduct } from "@/lib/vigil/contact/browser";
 import type { EndingForm } from "../composition/ending-schemas";
 import { DesignButton } from "../primitives/DesignButton";
 import { inquiryFormDefaults, type InquiryFormAppearance } from "./appearance";
 import "./appearance.css";
 
-export type FormSubmission = { integration: string; values: Record<string,string>; signal: AbortSignal; verificationToken?: string };
+export type FormSubmission = { integration: string; values: Record<string,string>; signal: AbortSignal; verificationToken?: string; products?: InquiryProduct[]; productRuntimeId?: string };
 export type FormAdapter = (input: FormSubmission) => Promise<{ ok: boolean; error?: string }>;
 const FormContext = createContext<FormAdapter | undefined>(undefined);
 const VerificationContext = createContext<((onToken:(token:string)=>void)=>ReactNode)|undefined>(undefined);
@@ -15,7 +16,7 @@ const BookingContext = createContext<string|null>(null);
 export function FormSubmissionProvider({adapter,children,verification,preview=false,bookingUrl=null}:{adapter:FormAdapter;children:ReactNode;verification?:(onToken:(token:string)=>void)=>ReactNode;preview?:boolean;bookingUrl?:string|null}) {
   return <FormContext.Provider value={adapter}><PreviewContext.Provider value={preview}><VerificationContext.Provider value={verification}><BookingContext.Provider value={bookingUrl}>{children}</BookingContext.Provider></VerificationContext.Provider></PreviewContext.Provider></FormContext.Provider>;
 }
-export function InquiryForm({config,appearance}:{config:EndingForm;appearance?:InquiryFormAppearance}) {
+export function InquiryForm({config,appearance,products,productRuntimeId}:{config:EndingForm;appearance?:InquiryFormAppearance;products?:InquiryProduct[];productRuntimeId?:string}) {
   const uid = useId(), adapter = useContext(FormContext), verification=useContext(VerificationContext), preview=useContext(PreviewContext),bookingUrl=useContext(BookingContext);
   const [verificationToken,setVerificationToken]=useState(""),[verificationEpoch,setVerificationEpoch]=useState(0);
   const [state,setState] = useState<"idle"|"pending"|"success"|"draft"|"error">("idle");
@@ -50,7 +51,7 @@ export function InquiryForm({config,appearance}:{config:EndingForm;appearance?:I
     const controller=new AbortController();
     let timer:ReturnType<typeof setTimeout>|undefined;
     try {
-      const result=await Promise.race([adapter({integration:config.submission.integration,values:Object.fromEntries(config.fields.map(field=>[field.autocomplete === "name" ? "name" : field.type === "email" ? "email" : field.type === "tel" ? "phone" : field.type === "textarea" ? "message" : field.id, values[field.id]])),verificationToken,signal:controller.signal}),new Promise<never>((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error("The request timed out. Please try again or use the contact options."));},15000);})]);
+      const result=await Promise.race([adapter({products,productRuntimeId,integration:config.submission.integration,values:Object.fromEntries(config.fields.map(field=>[field.autocomplete === "name" ? "name" : field.type === "email" ? "email" : field.type === "tel" ? "phone" : field.type === "textarea" ? "message" : field.id, values[field.id]])),verificationToken,signal:controller.signal}),new Promise<never>((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new Error("The request timed out. Please try again or use the contact options."));},15000);})]);
       if(!result.ok) throw new Error(result.error??"Your inquiry could not be sent. Please try again.");
       setState("success");form.reset();
     } catch(failure) {setError(failure instanceof Error?failure.message:"Your inquiry could not be sent.");setState("error");}

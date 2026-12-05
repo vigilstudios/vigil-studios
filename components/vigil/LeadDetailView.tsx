@@ -1,13 +1,14 @@
+import {DashboardHeading} from "./DashboardHeading";
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, CircleCheck, Clock3, FileText, History, Mail, MessageSquareText, SlidersHorizontal } from 'lucide-react';
 import type { getLeadDetail } from '@/lib/vigil/queries/leads';
 import { formatDateTime, titleCase } from '@/lib/vigil/format';
-import { contactInitials, sourceLabel } from '@/lib/vigil/leads/presentation';
+import { sourceLabel } from '@/lib/vigil/leads/presentation';
 import { LeadStatus, type HubLink } from './LeadHubView';
 import { leadReplyLink, type LeadReplyPlatform } from '@/lib/vigil/leads/reply';
 
 export type LeadDetailData = Omit<NonNullable<Awaited<ReturnType<typeof getLeadDetail>>>, 'ctx'>;
-export function LeadDetailView({ detail, Link, backHref, updateForm, noteForm, replyPlatform, gmailReplyAction, gmailError, bookingsEnabled=false }: { detail: LeadDetailData; Link: HubLink; backHref: string; updateForm: ReactNode; noteForm: ReactNode; replyPlatform: LeadReplyPlatform; gmailReplyAction?: ReactNode; gmailError?: boolean; bookingsEnabled?:boolean }) {
+export function LeadDetailView({ detail, Link, backHref, updateForm, noteForm, replyPlatform, gmailReplyAction, gmailError, productContext, bookingsEnabled=false }: { detail: LeadDetailData; Link: HubLink; backHref: string; updateForm: ReactNode; noteForm: ReactNode; replyPlatform: LeadReplyPlatform; gmailReplyAction?: ReactNode; gmailError?: boolean; bookingsEnabled?:boolean; productContext?:ReactNode }) {
   const { lead, events, notification } = detail;
   const contact = lead.contact as { name?: string; email?: string; phone?: string; details?: Record<string, string> };
   const name = contact.name || 'Website inquiry';
@@ -16,9 +17,9 @@ export function LeadDetailView({ detail, Link, backHref, updateForm, noteForm, r
   const delivered = notification?.status === 'sent';
   return <div className="lead-hub">
     <Link href={backHref} className="lead-back"><ArrowLeft size={14} aria-hidden="true" />Back to inbox</Link>
-    <header className="lead-page-heading lead-detail-heading"><div className="lead-detail-person"><span className="lead-avatar" aria-hidden="true">{contactInitials(name)}</span><div><h1>{name}</h1><p>Received {formatDateTime(lead.received_at)}</p></div></div>
+    <DashboardHeading title={name} description={`Received ${formatDateTime(lead.received_at)}`} actions={<>
       {replyPlatform === 'gmail' && fallbackReply ? <div className="lead-reply-actions">{gmailReplyAction || <><Link className="lead-button" href="/dashboard/leads?view=settings"><Mail size={15} aria-hidden="true" />Connect Gmail to reply</Link><a className="lead-button" href={fallbackReply.href}>Reply by email app</a></>}</div> : reply && <a className="lead-button" data-primary="true" href={reply.href} target={reply.external ? '_blank' : undefined} rel={reply.external ? 'noopener noreferrer' : undefined}><Mail size={15} aria-hidden="true" />{reply.label}<ArrowUpRight size={14} aria-hidden="true" />{reply.external && <span className="lead-sr-only"> (opens a new tab)</span>}</a>}
-    </header>
+    </>}/>
     {gmailError && <p className="lead-gmail-notice" role="alert">We couldn’t open your Gmail draft. Check Gmail’s Drafts folder before trying again, then <Link href="/dashboard/leads?view=settings">review your Gmail connection</Link>. Your inquiry is still saved here.</p>}
     <div className="lead-detail-grid"><div className="lead-detail-main">
       <section className="lead-detail-panel" aria-labelledby="lead-message-title"><h2 className="lead-panel-heading" id="lead-message-title"><FileText size={16} aria-hidden="true" />The inquiry</h2><div className="lead-panel-body">
@@ -31,6 +32,7 @@ export function LeadDetailView({ detail, Link, backHref, updateForm, noteForm, r
         {noteForm}
       </div></section>
     </div><aside className="lead-detail-aside" aria-label="Manage this inquiry">
+      {productContext}
       {bookingsEnabled&&lead.website_id&&<Link className="lead-button" href={`/dashboard/bookings?website=${lead.website_id}&lead=${lead.id}&view=history`}>View linked appointments</Link>}
       <section className="lead-detail-panel" aria-labelledby="lead-manage-title"><h2 className="lead-panel-heading" id="lead-manage-title"><SlidersHorizontal size={16} aria-hidden="true" />Manage inquiry</h2><div className="lead-panel-body"><LeadStatus status={lead.status} />{updateForm}<p className="lead-settings-note">The inquiry status is a team label.{bookingsEnabled ? " Linked appointments are managed separately in Bookings." : " Update it as your conversation progresses."}</p></div></section>
       <section className="lead-detail-panel" aria-labelledby="lead-notification-title"><h2 className="lead-panel-heading" id="lead-notification-title"><Mail size={16} aria-hidden="true" />Email notification</h2><div className="lead-panel-body"><p className="lead-delivery">{delivered ? <CircleCheck size={16} aria-hidden="true" /> : <Clock3 size={16} aria-hidden="true" />}{notification ? delivered ? 'Accepted by email provider' : titleCase(notification.status) : 'No notification recorded'}</p>

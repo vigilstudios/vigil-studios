@@ -1,6 +1,7 @@
 /** Public browser adapter. No tenant, mail destination or secret is accepted. */
 export type ContactConfig = {websiteId:string;siteKey:string;bookingUrl:string|null};
-export type BrowserInquiry = {name:string;email:string;phone?:string;message:string;source?:string;sourcePage:string;details?:Record<string,string>};
+export type InquiryProduct = {collectionId:string;productId:string;variantId?:string};
+export type BrowserInquiry = {products?:InquiryProduct[];productRuntimeId?:string;name:string;email:string;phone?:string;message:string;source?:string;sourcePage:string;details?:Record<string,string>};
 type Turnstile = {
  render:(element:HTMLElement,options:Record<string,unknown>)=>string;
  reset:(id:string)=>void;remove:(id:string)=>void;

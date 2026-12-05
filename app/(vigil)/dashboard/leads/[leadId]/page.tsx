@@ -1,3 +1,7 @@
+import {ProductSpotlight} from '@/components/vigil/ProductSpotlight';
+import {getSpotlight} from '@/lib/vigil/products/inquiries';
+import {createClient} from '@/lib/supabase/server';
+import {readLeadFilters,leadPeriodStart} from '@/lib/vigil/leads/presentation';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
@@ -26,5 +30,7 @@ export default async function LeadPage({ params, searchParams }: { params: Promi
     <label className="lead-field" htmlFor="lead-read">Read state<select id="lead-read" name="read" defaultValue={lead.read_at ? 'read' : 'unread'}><option value="read">Read</option><option value="unread">Unread</option></select></label></div>
   </ActionForm>;
   const noteForm = <ActionForm action={addLeadNote.bind(null, lead.id)} submitLabel="Add note" className="lead-form mt-6"><label className="lead-field" htmlFor="lead-note">Internal follow-up note<textarea id="lead-note" name="note" required maxLength={4000} rows={4} placeholder="What’s the next step? Add context for your follow-up…" /><small>Only your team can see these notes.</small></label></ActionForm>;
-  return <LeadDetailView bookingsEnabled={process.env.VIGIL_BOOKINGS_ENABLED==="true" && lead.source==="booking"} detail={detail} Link={Link} backHref={leadBackHref(input.back)} updateForm={updateForm} noteForm={noteForm} replyPlatform={replyPlatform} gmailReplyAction={gmailReplyAction} gmailError={input.gmail === 'error'} />;
+  const filters=readLeadFilters(Object.fromEntries(new URL(leadBackHref(input.back),"https://internal.invalid").searchParams));
+  const spotlight=await getSpotlight(await createClient(),detail.ctx.organization.id,leadPeriodStart(filters.period,detail.ctx.organization.timezone),lead.metadata);
+  return <LeadDetailView productContext={<ProductSpotlight products={spotlight} filters={filters} Link={Link} selected/>} bookingsEnabled={process.env.VIGIL_BOOKINGS_ENABLED==="true" && lead.source==="booking"} detail={detail} Link={Link} backHref={leadBackHref(input.back)} updateForm={updateForm} noteForm={noteForm} replyPlatform={replyPlatform} gmailReplyAction={gmailReplyAction} gmailError={input.gmail === 'error'} />;
 }

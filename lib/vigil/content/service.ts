@@ -1,4 +1,5 @@
 import 'server-only';
+import {productAccess} from '@/lib/vigil/products/access';
 import {ensureOnboardingCatalog,connectOnboardingCatalog} from './onboarding-catalog';
 import { z } from 'zod';
 import {createAdminClient} from '@/lib/supabase/admin';
@@ -22,6 +23,7 @@ export async function contentCollections(client:DbClient,website:string,org:stri
 export async function authorizeCollection(client:DbClient,org:string,id:string){
  const {data:c,error}=await client.from('website_content_collections').select('id,website_id,organization_id,module,adapter,enabled').eq('id',z.string().uuid().parse(id)).eq('organization_id',org).maybeSingle();if(error)throw error;
  if(!c?.enabled||c.module==='blog')throw new ForbiddenError('This collection is unavailable.');
+ if(c.module==='products'){const access=await productAccess(client,c.website_id);const {data:staff}=await client.from('staff_members').select('user_id').limit(1);if(!staff?.length&&(!access.native||!access.live||!access.edit))throw new ForbiddenError('Product editing is not included for this website or is awaiting launch.');return c;}
  const {data:access,error:gate}=await client.rpc('website_content_access',{p_website:c.website_id});if(gate||!access){const {data:eligible}=await client.rpc('website_content_eligibility',{p_website:c.website_id});throw new ForbiddenError(eligible?'Content editing opens when your website is live.':'Upgrade to Care or higher on an eligible website to edit content.');}
  return c;
 }

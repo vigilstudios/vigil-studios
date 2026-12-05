@@ -1,3 +1,4 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -123,9 +124,7 @@ export default async function OverviewPage({
   if (!website && !project) {
     return (
       <div>
-        <h1 className="text-lg font-semibold">
-          {firstName ? `Hello, ${firstName}` : "Overview"}
-        </h1>
+        <DashboardHeading title="Overview" description={firstName?`Welcome, ${firstName}. Your business at a glance.`:"Your business at a glance."}/>
         <div className="mt-4">
           <EmptyState
             title="Nothing to show yet"

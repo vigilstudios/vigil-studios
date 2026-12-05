@@ -1,3 +1,4 @@
+import {DashboardHeading} from "../DashboardHeading";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Activity, ArrowRight, ArrowUpRight, Box, CalendarDays, Check, CheckCheck, ChevronDown, Circle, ClipboardList, CreditCard, FileText, Globe2, Layers3, Monitor, Paintbrush, Rocket, Route, Sparkles, TriangleAlert } from "lucide-react";
@@ -56,10 +57,7 @@ export function PreviewOverview({ organizationName, website, project, domain, su
 
   return (
     <div className="ov-dashboard pv-dashboard">
-      <header className="ov-page-header">
-        <h1 className="ov-eyebrow">{organizationName}<span>/</span>Overview</h1>
-        <span className="pv-phase"><Circle size={7} fill="currentColor" aria-hidden="true" /> Pre-launch</span>
-      </header>
+      <DashboardHeading title="Overview" description={organizationName} actions={<span className="pv-phase"><Circle size={7} fill="currentColor" aria-hidden="true"/>Pre-launch</span>}/>
 
       <div className="pv-top-row">
         <Card id="website" title="Your website" icon={<Monitor />} className="ov-card-website" style={{ "--website-accent": previewAccent ?? "var(--ov-neutral-tint)" } as CSSProperties}

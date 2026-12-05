@@ -3,6 +3,8 @@ import { z } from "zod";
 export const CONTACT_BODY_LIMIT = 16_384;
 const singleLine = (max: number) => z.string().trim().max(max).refine(value => !/[\r\n\x00-\x08]/.test(value), "Use a single line.");
 export const contactSubmissionSchema = z.object({
+  products: z.array(z.object({collectionId:z.string().uuid(),productId:z.string().uuid(),variantId:z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/).optional()}).strict()).max(8).optional(),
+  productRuntimeId: z.string().uuid().optional(),
   submissionId: z.string().uuid(),
   captchaToken: z.string().min(1).max(2048),
   name: singleLine(120).refine(value => value.length > 0),

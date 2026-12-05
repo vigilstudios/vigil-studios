@@ -1626,3 +1626,9 @@
   margin-bottom: 0.6rem;
   font-family: var(--de-font-heading);
 }
+
+.de-commerce-inquiry { margin-block: .75rem; }
+.de-commerce-inquiry summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.de-commerce-inquiry .de-ending-form { margin-block-start: .75rem; }
+.de-commerce-inquiry-options { margin-block: .75rem; }
+.de-commerce-inquiry-options label { display: flex; gap: .5rem; margin-block: .3rem; }

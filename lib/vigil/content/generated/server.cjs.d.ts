@@ -1,2 +1,3 @@
 import type {SiteDefinition} from '@/design-engine/site/model';
-export function renderPage(site:SiteDefinition,pageId:string,contactEndpoint:string):string;
+import type {ProductInquiryContext} from "@/design-engine/forms/ProductInquiry";
+export function renderPage(site:SiteDefinition,pageId:string,contactEndpoint:string,productInquiry?:ProductInquiryContext):string;

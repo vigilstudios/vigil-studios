@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FormSubmissionProvider, type FormAdapter } from "./InquiryForm";
-import { getContactConfig, loadTurnstile, submitWebsiteInquiry, type ContactConfig } from "@/lib/vigil/contact/browser";
+import { getContactConfig, loadTurnstile, submitWebsiteInquiry, type ContactConfig, type InquiryProduct } from "@/lib/vigil/contact/browser";
 export function TurnstileVerification({siteKey,onToken,action="contact"}:{siteKey:string;onToken:(token:string)=>void;action?:"contact"|"booking"}){
  const root=useRef<HTMLDivElement>(null);
  const callback=useRef(onToken);useEffect(()=>{callback.current=onToken;},[onToken]);
@@ -16,7 +16,7 @@ export function TurnstileVerification({siteKey,onToken,action="contact"}:{siteKe
  return <div><div ref={root}/>{error&&<p role="alert">{error}</p>}<p className="de-text de-text--small">Spam protection by Cloudflare. {action === "booking" ? "Appointments are managed in Vigil Lead Hub." : "Your inquiry is saved in the client’s Vigil Lead Hub."}</p></div>;
 }
 /** Lab/template preview uses simulation; published hosts must explicitly bind a registered website. */
-export function WebsiteContactHost({endpoint,preview=false,children}:{endpoint?:string;preview?:boolean;children:ReactNode}){
+export function WebsiteContactHost({endpoint,preview=false,children,products:pageProducts}:{endpoint?:string;preview?:boolean;children:ReactNode;products?:InquiryProduct[]}){
  const [config,setConfig]=useState<ContactConfig|null>(null),[error,setError]=useState('');
  const pendingKeys=useRef(new Map<string,{fingerprint:string;id:string}>());
  useEffect(()=>{
@@ -28,12 +28,15 @@ export function WebsiteContactHost({endpoint,preview=false,children}:{endpoint?:
   if(preview)return {ok:false,error:'Preview only: nothing has been sent or stored. Publish and connect a client website to receive inquiries.'};
   if(!endpoint||!config)return {ok:false,error:error||'The form is not connected yet. Please use the email contact option.'};
   const {name='',email='',phone='',message='',...details}=input.values;
-  const fingerprint=JSON.stringify(input.values);
-  const previous=pendingKeys.current.get(input.integration);
-  const id=previous?.fingerprint===fingerprint?previous.id:crypto.randomUUID();pendingKeys.current.set(input.integration,{fingerprint,id});
+  const products=input.products??pageProducts;
+  const productRuntimeId=input.productRuntimeId;
+  const fingerprint=JSON.stringify({values:input.values,products,productRuntimeId});
+  const scope=JSON.stringify([input.integration,products,productRuntimeId]);
+  const previous=pendingKeys.current.get(scope);
+  const id=previous?.fingerprint===fingerprint?previous.id:crypto.randomUUID();pendingKeys.current.set(scope,{fingerprint,id});
   try{
-   await submitWebsiteInquiry(endpoint,{name,email,phone,message,details,source:input.integration,sourcePage:location.origin+location.pathname},input.verificationToken??'',id,input.signal);
-   pendingKeys.current.delete(input.integration);return {ok:true};
+   await submitWebsiteInquiry(endpoint,{products,productRuntimeId,name,email,phone,message,details,source:input.integration,sourcePage:location.origin+location.pathname},input.verificationToken??'',id,input.signal);
+   pendingKeys.current.delete(scope);return {ok:true};
   }catch(failure){return {ok:false,error:failure instanceof Error?failure.message:'Your inquiry could not be saved.'};}
  };
  return <FormSubmissionProvider adapter={adapter} preview={preview} bookingUrl={config?.bookingUrl} verification={config?onToken=><TurnstileVerification siteKey={config.siteKey} onToken={onToken}/>:undefined}>

@@ -13,10 +13,10 @@ function props(module:'products'|'team'='products'):Props{
 }
 function render(overrides:Partial<Props>={},module:'products'|'team'='products'){return renderToStaticMarkup(<ContentEntryEditor {...props(module)} {...overrides}/>);}
 describe('client content entry editor',()=>{
- it('explains product fields, media, visibility and managed prices without exposing provider identifiers',()=>{
+ it('explains product fields, media, visibility and editable native prices without exposing provider identifiers',()=>{
   const html=render();
-  for(const label of ['Product details','Product name','Description','Category','Images &amp; video','Website visibility','Featured product','Contact Vigil to update the price'])expect(html).toContain(label);
-  expect(html).toMatch(/aria-label="Price display" readOnly=""/);
+  for(const label of ['Product details','Product name','Description','Category','Images &amp; video','Website visibility','Featured product'])expect(html).toContain(label);
+  expect(html).not.toMatch(/aria-label="Price display" readOnly=""/);
   expect(html).not.toContain('providerRef');expect(html).not.toContain('sample-product-11');
  });
  it('edits one selected image at a time while keeping the complete gallery selectable',()=>{

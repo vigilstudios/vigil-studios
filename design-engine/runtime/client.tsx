@@ -12,8 +12,9 @@ const site = parseSiteDefinition(JSON.parse(document.getElementById("vigil-site"
 const path = location.pathname.replace(/\/$/, "") || "/";
 const explicitPage = document.getElementById("root")?.dataset.vigilPage;
 const page = site.pages.find(page => explicitPage ? page.id === explicitPage : resolveRoutes(site).get(page.id) === path);
+const inquiry = document.getElementById("vigil-product-inquiry")?.textContent;
 if (page) {
-  const root=document.getElementById('root')!,view=<SitePagePreview site={site} pageId={page.id} embedded={false} contactEndpoint={contact}/>;
+  const root=document.getElementById('root')!,view=<SitePagePreview site={site} pageId={page.id} embedded={false} contactEndpoint={contact} productInquiry={inquiry ? JSON.parse(inquiry) : undefined}/>;
   if(root.dataset.vigilSsr==='true')hydrateRoot(root,view);else createRoot(root).render(view);
 } else {
   document.getElementById("root")!.textContent = "This page is unavailable.";

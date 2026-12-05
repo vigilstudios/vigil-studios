@@ -1,3 +1,4 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -35,10 +36,7 @@ export default async function WebsitePage() {
   return (
     <div className="ov-dashboard pv-dashboard wp-dashboard">
       <DeploymentStatusRefresh active={sites.some(site => ["provisioning", "building"].includes(site.status))} />
-      <header className="ov-page-header">
-        <h1 className="ov-eyebrow">{ctx.organization.name}<span>/</span>Website preview</h1>
-        <Link className="ov-button" href="/dashboard">Overview<ArrowUpRight size={12} /></Link>
-      </header>
+      <DashboardHeading title="Website preview" description={ctx.organization.name} actions={<Link className="ov-button" href="/dashboard">Overview<ArrowUpRight size={12}/></Link>}/>
       {sites.length > 1 ? <nav className="wp-site-jump" aria-label="Your website previews">{sites.map(site => <a key={site.id} href={`#website-${site.id}`}>{site.name}</a>)}</nav> : null}
       {await Promise.all(targets.map(async ({ website, project }) => {
         if (!website && !project) return <EmptyState key="empty" title="No website yet" description="When Vigil starts your project, this is where you can explore your design and review each build." />;

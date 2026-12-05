@@ -1,3 +1,4 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import { requireOrgContext } from "@/lib/vigil/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getOrgWebsites } from "@/lib/vigil/queries/dashboard";
@@ -25,11 +26,7 @@ export default async function CalendarConnections() {
   );
   return (
     <div className="lead-hub booking-workspace">
-      <h1>Calendar connections</h1>
-      <p>
-        Saved Google Calendar access can be disconnected here even if your plan
-        changes. Existing Google copies remain.
-      </p>
+      <DashboardHeading title="Calendar connections" description="Manage saved Google Calendar access and disconnect at any time."/>
       {rows
         .filter((row) => row.status.connection)
         .map((row) => (

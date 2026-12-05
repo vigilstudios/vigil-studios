@@ -1,0 +1,2 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
+export default function Loading(){return <div><DashboardHeading title="Lead Hub" description="Every inquiry. A new possibility."/><section role="status" aria-live="polite" className="dashboard-state"><p>Loading your inquiries…</p><div className="dashboard-skeleton" aria-hidden="true"/><div className="dashboard-skeleton" aria-hidden="true"/><div className="dashboard-skeleton" aria-hidden="true"/></section></div>;}

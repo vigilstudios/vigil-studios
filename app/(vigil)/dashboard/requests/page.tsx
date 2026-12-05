@@ -1,3 +1,4 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import type { Metadata } from "next";
 import { AttachmentList } from "@/components/vigil/AttachmentList";
 import { GatedFeature } from "@/components/vigil/GatedFeature";
@@ -65,18 +66,8 @@ export default async function RequestsPage({
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
-          Requests
-        </h1>
-        <p className="mt-0.5 text-xs text-[color:var(--text-secondary)]">
-          {allowance !== null
-            ? `Your plan includes ${allowance} request${allowance === 1 ? "" : "s"} per month. `
-            : ""}
-          Tell Vigil what to change on your website; attach screenshots or files
-          if that helps explain it.
-        </p>
-      </div>
+      <DashboardHeading title="Requests" description="Tell Vigil what you’d like to change on your website." actions={allowance!==null&&<span className="text-xs text-[color:var(--text-secondary)]">{allowance} requests per month included</span>}/>
+
 
       <div className="grid gap-4 lg:grid-cols-12">
         <Panel className="lg:col-span-5" title="New request">

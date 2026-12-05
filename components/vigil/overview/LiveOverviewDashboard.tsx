@@ -1,5 +1,6 @@
 "use client";
 
+import {DashboardHeading} from "../DashboardHeading";
 import {
   useCallback,
   useEffect,
@@ -412,12 +413,7 @@ export function LiveOverviewDashboard({
           Sample business & data · changes stay in this preview
         </div>
       )}
-      <header className="ov-page-header">
-        <h1 className="ov-eyebrow">
-          {data.organizationName}
-          <span>/</span>OVERVIEW
-        </h1>
-        <div className="ov-header-actions">
+      <DashboardHeading title="Overview" description={data.organizationName} actions={        <div className="ov-header-actions">
           <span className="ov-save-status" aria-live="polite">
             {notice}
           </span>
@@ -476,7 +472,8 @@ export function LiveOverviewDashboard({
             <RefreshCw size={14} className={refreshing ? "ov-spinning" : ""} />
           </button>
         </div>
-      </header>
+}/>
+
       {data.measurements?.updatesEnabled === false ? (
         <p className="ov-warning" role="status">
           Reporting updates are paused. Saved reports retain their original

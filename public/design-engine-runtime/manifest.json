@@ -1,5 +1,5 @@
 {
-  "version": "v1-75421c52841acf2c0c3f",
+  "version": "v1-68d5e0dda06027f221ef",
   "schemaVersion": 1,
   "files": [
     {
@@ -20,11 +20,11 @@
     },
     {
       "path": "client.css",
-      "sha256": "942dd95dec2c8e7a94bd89217a02c1c88b5443221d962c28c1e311a086d339c9"
+      "sha256": "fb148a4750018304bfa42b1b557a5f7a733b480d307c6bc1d0ac162547d7ecdc"
     },
     {
       "path": "client.js",
-      "sha256": "0c566c5a974684245371f904cba47ed92002feca10a33f7c2965a6274e2ca53b"
+      "sha256": "5b42ee9d0e9202cf2a1e759acaa32dad57a44e64ef91665ffd27bf0b5f2381f6"
     },
     {
       "path": "cormorant-garamond-latin-wght-italic.woff2",

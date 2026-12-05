@@ -5,7 +5,7 @@ import { DomainEngineError } from "./errors";
 export type DomainSecretContext = {
   organizationId: string;
   recordId: string;
-  purpose: "registrant" | "dns_authorization";
+  purpose: "registrant" | "dns_authorization" | "shopify_catalog";
 };
 type Envelope = {
   version: 1;
@@ -115,7 +115,7 @@ function associatedData(context: DomainSecretContext): Buffer {
   if (
     !uuid.test(context.organizationId) ||
     !uuid.test(context.recordId) ||
-    !["registrant", "dns_authorization"].includes(context.purpose)
+    !["registrant", "dns_authorization", "shopify_catalog"].includes(context.purpose)
   )
     throw secretError();
   return Buffer.from(

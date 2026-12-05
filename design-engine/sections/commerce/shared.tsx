@@ -1,3 +1,4 @@
+import { ProductInquiry } from "../../forms/ProductInquiry";
 import { SectionActions, ItemAction } from "../../actions/SectionActions";
 import type { ReactNode } from "react";
 import type {
@@ -70,8 +71,8 @@ export function Availability({
     </span>
   );
 }
-export function ProductLink({ product, children }: { product: Pick<ProductIdentity, "productId" | "title" | "destination">; children?: ReactNode }) {
-  return <ItemAction itemId={product.productId} fallback={product.destination} className="de-commerce-product-link">{children}</ItemAction>;
+export function ProductLink({ product, children, variantId }: { product: Pick<ProductIdentity, "productId" | "title" | "destination">; children?: ReactNode; variantId?: string | null }) {
+  return <><ItemAction itemId={product.productId} fallback={product.destination} className="de-commerce-product-link">{children}</ItemAction><ProductInquiry productId={product.productId} title={product.title} variantId={variantId}/></>;
 }
 export function ProductRecord({
   product,

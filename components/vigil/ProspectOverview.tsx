@@ -1,3 +1,4 @@
+import { DashboardHeading } from "./DashboardHeading";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -25,18 +26,7 @@ export function ProspectOverviewContent({
   );
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">
-      <header>
-        <p className="text-[11px] font-semibold uppercase tracking-[.14em] text-[color:var(--text-secondary)]">
-          Your workspace
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-          {firstName ? `Welcome, ${firstName}` : "Welcome to Vigil"}
-        </h1>
-        <p className="mt-2 text-sm text-[color:var(--text-secondary)]">
-          Your account is ready. Let&apos;s find the right home for your
-          business.
-        </p>
-      </header>
+      <DashboardHeading title="Overview" description={firstName ? `Welcome, ${firstName}. Your workspace starts here.` : "Your workspace starts here."}/>
       <Card className="relative overflow-hidden !rounded-2xl !p-6 sm:!p-9">
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[color:var(--accent)] opacity-[.07] blur-3xl" />
         <div className="relative max-w-2xl">

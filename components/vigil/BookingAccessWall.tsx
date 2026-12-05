@@ -1,3 +1,4 @@
+import {DashboardHeading} from "./DashboardHeading";
 import Link from "next/link";
 import { PremiumWall } from "./PremiumWall";
 export function BookingAccessWall({
@@ -11,12 +12,7 @@ export function BookingAccessWall({
 }) {
   return (
     <div className="booking-workspace">
-      <header className="lead-page-heading">
-        <div>
-          <h1>Bookings</h1>
-          <p>Appointments, availability and customer requests in one place.</p>
-        </div>
-      </header>
+      <DashboardHeading title="Bookings" description="Your schedule, customer requests and booking preferences."/>
       <PremiumWall
         feature="Bookings"
         previewKind="bookings"

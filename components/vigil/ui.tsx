@@ -1,3 +1,4 @@
+import {DashboardHeading} from "./DashboardHeading";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
@@ -39,22 +40,7 @@ export function PageHeader({
   description?: ReactNode;
   actions?: ReactNode;
 }) {
-  return (
-    <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        {eyebrow ? (
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--accent)]">
-            {eyebrow}
-          </p>
-        ) : null}
-        <h1 className="text-lg font-semibold tracking-tight sm:text-xl">{title}</h1>
-        {description ? (
-          <p className="mt-1 max-w-2xl text-[13px] leading-5 text-[color:var(--text-secondary)]">{description}</p>
-        ) : null}
-      </div>
-      {actions ? <div className="flex shrink-0 gap-2">{actions}</div> : null}
-    </header>
-  );
+  return <DashboardHeading title={title} description={description} actions={actions} eyebrow={eyebrow}/>;
 }
 
 export type Tone = "neutral" | "good" | "warn" | "bad" | "info";

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {brandVariables} from "@/lib/vigil/brand/theme";
 import { usePathname } from "next/navigation";
 import {
   useCallback,
@@ -15,6 +16,7 @@ import { clsx } from "clsx";
 import {
   BarChart3,
   CalendarDays,
+  Package,
   Briefcase,
   Building2,
   ClipboardList,
@@ -65,6 +67,7 @@ const icons: Record<NavIcon, React.ComponentType<{ className?: string }>> = {
   blog: NotebookPen,
   leads: Inbox,
   bookings: CalendarDays,
+  products: Package,
   insights: BarChart3,
   virtue: VirtueNavIcon,
   settings: Settings,
@@ -241,7 +244,7 @@ export function AppFrame({
   );
 
   return (
-    <div className="vigil-frame flex h-dvh w-full overflow-hidden bg-[color:var(--bg-primary)] text-[13px] text-[color:var(--text-primary)]">
+    <div style={workspaceBrand?.theme ? brandVariables(workspaceBrand.theme) : undefined} data-workspace-brand={workspaceBrand?.theme ? "true" : undefined} className="vigil-frame flex h-dvh w-full overflow-hidden bg-[color:var(--bg-primary)] text-[13px] text-[color:var(--text-primary)]">
       {/* Desktop sidebar */}
       <aside
         className="hidden shrink-0 border-r border-[color:var(--border)] bg-[color:var(--bg-secondary)]/60 transition-[width] duration-200 md:block"

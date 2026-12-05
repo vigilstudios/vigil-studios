@@ -13,6 +13,7 @@ export type NavIcon =
   | "review"
   | "blog"
   | "files"
+  | "products"
   | "bookings"
   | "leads"
   | "insights"
@@ -56,6 +57,6 @@ export type NavGroup = {
   items: NavItem[];
 };
 
-export type WorkspaceBrand = { name: string; iconUrl: string | null };
+export type WorkspaceBrand = { name: string; iconUrl: string | null; theme?: import("@/lib/vigil/brand/theme").BrandTheme };
 
 export const SIDEBAR_COOKIE = "vigil-sidebar";

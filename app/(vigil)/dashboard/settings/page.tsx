@@ -1,3 +1,10 @@
+import {getOrgWebsites} from "@/lib/vigil/queries/dashboard";
+import {getOverviewPalette} from "@/lib/vigil/queries/overview-palette";
+import {getWebsiteIcon} from "@/lib/vigil/queries/website-icon";
+import {isWebsiteLive} from "@/lib/vigil/presenters";
+import {WorkspaceBrandForm} from "@/components/vigil/WorkspaceBrandForm";
+import {getWorkspaceBrand,fallbackBrand} from "@/lib/vigil/brand/service";
+import {createClient} from "@/lib/supabase/server";
 import type { Metadata } from "next";
 import {
   Card,
@@ -51,6 +58,7 @@ export default async function SettingsPage() {
     );
   const canManage =
     ctx.role === "owner" || ctx.role === "manager" || ctx.isImpersonating;
+  const client=await createClient();const [brand,sites]=await Promise.all([getWorkspaceBrand(client,ctx.organization.id),getOrgWebsites(ctx.organization.id)]);const liveSite=sites.find(isWebsiteLive);const [accent,logo]=liveSite?await Promise.all([getOverviewPalette(client,ctx.organization.id,liveSite.id),getWebsiteIcon(client,ctx.organization.id,liveSite)]):[null,null];const resetBrand={...fallbackBrand,primary_color:accent??fallbackBrand.primary_color,logo_url:logo};
   const isOwner = ctx.role === "owner" || ctx.isImpersonating;
   const [members, invites] = await Promise.all([
     getOrgMembers(ctx.organization.id),
@@ -60,14 +68,16 @@ export default async function SettingsPage() {
   return (
     <div>
       <PageHeader
-        title="Business and account"
-        description="Who Vigil is working for, and who on your team can sign in."
+        title="Settings"
+        description="Your business, workspace branding and team."
       />
 
       <Card>
         <h2 className="text-base font-semibold">Business profile</h2>
         <ProfileForm organization={ctx.organization} readOnly={!canManage} />
       </Card>
+
+      <Card className="mt-4"><WorkspaceBrandForm key={ctx.organization.id+JSON.stringify(brand??resetBrand)} initial={brand??resetBrand} resetBrand={resetBrand} canManage={canManage}/></Card>
 
       <Card className="mt-4">
         <h2 className="text-base font-semibold">Your sign-in</h2>

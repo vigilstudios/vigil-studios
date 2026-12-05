@@ -1,5 +1,6 @@
 "use client";
 
+import {DashboardHeading} from "./DashboardHeading";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CheckCircle2, FileText, Image as ImageIcon, Paperclip, RotateCcw, UploadCloud, X } from "lucide-react";
@@ -216,16 +217,7 @@ export function ReviewDashboard({ review, organizationId, actions }: ReviewDashb
 
   return (
     <div className="max-w-full space-y-4 overflow-x-clip">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[color:var(--accent)]">Professional website</p>
-          <h1 className="text-lg font-semibold tracking-tight sm:text-xl">Design review</h1>
-          <p className="mt-1 max-w-2xl text-[13px] leading-5 text-[color:var(--text-secondary)]">
-            {review ? `Review ${review.projectName} in two focused rounds. Your notes stay together so the team can act on the full picture.` : "Your Professional website includes two focused review rounds."}
-          </p>
-        </div>
-        {review ? <StatusPill tone={reviewStatus(review.status).tone}>{reviewStatus(review.status).label}</StatusPill> : null}
-      </header>
+      <DashboardHeading title="Design review" description={review?`Review ${review.projectName} and send your consolidated feedback.`:"Your Professional website includes two focused review rounds."} actions={review?<StatusPill tone={reviewStatus(review.status).tone}>{reviewStatus(review.status).label}</StatusPill>:null}/>
 
       <RoundProgress review={review} />
 

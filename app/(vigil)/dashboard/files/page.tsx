@@ -1,3 +1,4 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/vigil/ui";
 import { requireOrgContext } from "@/lib/vigil/auth/session";
@@ -54,12 +55,5 @@ function Header({ limits, usage }: { limits: ReturnType<typeof fileLimitsFor>; u
     limits.maxCount !== null ? `${usage.count} of ${limits.maxCount} files` : `${usage.count} file${usage.count === 1 ? "" : "s"}`,
     limits.maxTotalBytes !== null ? `${formatMb(usage.bytes)} of ${formatMb(limits.maxTotalBytes)}` : formatMb(usage.bytes),
   ];
-  return (
-    <div>
-      <h1 className="text-lg font-semibold tracking-tight sm:text-xl">Files</h1>
-      <p className="mt-0.5 text-xs text-[color:var(--text-secondary)]">
-        Photos, videos, logos and documents for your website. Add as many as you like within your room ({parts.join(" · ")}); the team is told each time you add some.
-      </p>
-    </div>
-  );
+  return <DashboardHeading title="Files" description="Photos, videos, logos and documents for your website." actions={<span className="text-xs text-[color:var(--text-secondary)]">{parts.join(" · ")}</span>}/>;
 }

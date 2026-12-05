@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, List, X } from "lucide-react";
 import {
@@ -19,6 +19,7 @@ type Block = {
 };
 export function BookingCalendar({
   website,
+  resource = "",
   timeZone,
   mode,
   date,
@@ -31,6 +32,7 @@ export function BookingCalendar({
   detail,
 }: {
   website: string;
+  resource?: string;
   timeZone: string;
   mode: CalendarMode;
   date: string;
@@ -48,8 +50,7 @@ export function BookingCalendar({
 }) {
   const router = useRouter(),
     dialog = useRef<HTMLDialogElement>(null),
-    requestedDetail = useRef<string | null>(null),
-    [resource, setResource] = useState("");
+    requestedDetail = useRef<string | null>(null);
   const range = calendarRange(mode, date, timeZone),
     visible = rows.filter(
       (e) => (!resource || e.resource === resource) && e.status !== "expired",
@@ -77,13 +78,15 @@ export function BookingCalendar({
       hour: "numeric",
       minute: "2-digit",
     }).format(new Date(value));
-  function go(nextMode = mode, nextDate = date, appointment?: string) {
+  function go(nextMode = mode, nextDate = date, appointment?: string, nextResource = resource) {
     const url = new URL(location.href);
     url.searchParams.set("website", website);
     url.searchParams.set("view", "upcoming");
     url.searchParams.set("calendar", nextMode);
     url.searchParams.set("date", nextDate);
     url.searchParams.delete("page");
+    if (nextResource) url.searchParams.set("resource", nextResource);
+    else url.searchParams.delete("resource");
     if (appointment) url.searchParams.set("appointment", appointment);
     else url.searchParams.delete("appointment");
     router.push(url.pathname + url.search, { scroll: false });
@@ -178,7 +181,7 @@ export function BookingCalendar({
           <select
             id="calendar-resource"
             value={resource}
-            onChange={(e) => setResource(e.target.value)}
+            onChange={(e) => go(mode, date, undefined, e.target.value)}
           >
             <option value="">Everyone</option>
             {resources.map((r) => (

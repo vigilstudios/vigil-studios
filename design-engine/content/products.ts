@@ -1,7 +1,7 @@
 import { collectionCapabilities, productSourceId, type ContentHubDisplay } from "./settings";
 import { parseSection, sectionSchemas, type SectionInstance } from "../composition/schemas";
 import type { SiteDefinition } from "../site/model";
-export type ProductChoice = { id: string; title: string; featured: boolean; featuredOrder?: number; value: Record<string, unknown> };
+export type ProductChoice = { id: string; recordId?: string; title: string; featured: boolean; featuredOrder?: number; value: Record<string, unknown> };
 export type ProductCatalogue = { key: string; label: string; products: ProductChoice[] };
 export const collectionKey = (page: string, section: string, field: string) => `${page}-${section}-${field}`.slice(0, 180);
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" ? value as Record<string, unknown> : {};

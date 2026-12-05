@@ -9,7 +9,15 @@ export async function mountContactForm(form:HTMLFormElement,endpoint:string):Pro
   event.preventDefault();event.stopImmediatePropagation();if(pending)return;
   if(!form.reportValidity())return;
   const data=Object.fromEntries(new FormData(form));
-  const values={name:String(data.name??''),email:String(data.email??''),phone:String(data.phone??''),message:String(data.message??data.notes??data.concern??data.details??(form.hasAttribute('data-vigil-contact-default')?'Website inquiry':'Booking inquiry')),source:form.dataset.vigilSource??'inquiries',sourcePage:location.origin+location.pathname,
+  let products;
+  try {
+    products=form.dataset.vigilProducts?JSON.parse(form.dataset.vigilProducts):undefined;
+  } catch {
+    status.textContent='Product details could not be loaded. Reload the page or use the general contact form.';
+    return;
+  }
+  products??=form.dataset.vigilCollection&&form.dataset.vigilProduct?[{collectionId:form.dataset.vigilCollection,productId:form.dataset.vigilProduct,...(form.dataset.vigilVariant?{variantId:form.dataset.vigilVariant}:{})}]:undefined;
+  const values={products,productRuntimeId:form.dataset.vigilProductRuntime,name:String(data.name??''),email:String(data.email??''),phone:String(data.phone??''),message:String(data.message??data.notes??data.concern??data.details??(form.hasAttribute('data-vigil-contact-default')?'Website inquiry':'Booking inquiry')),source:form.dataset.vigilSource??'inquiries',sourcePage:location.origin+location.pathname,
    details:Object.fromEntries(Object.entries(data).filter(([name])=>!['name','email','phone','message','notes','cf-turnstile-response'].includes(name)).slice(0,8).map(([name,value])=>[name,String(value).slice(0,500)]))};
   if(!values.name||!values.email){status.textContent='Please include your name and email.';return;}
   const current=JSON.stringify(values);if(current!==fingerprint){key=crypto.randomUUID();fingerprint=current;}

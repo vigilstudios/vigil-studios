@@ -1,25 +1,31 @@
+import {getSpotlight} from '@/lib/vigil/products/inquiries';
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { requireOrgContext } from "@/lib/vigil/auth/session";
-import { readLeadFilters } from "@/lib/vigil/leads/presentation";
+import { readLeadFilters, leadPeriodStart } from "@/lib/vigil/leads/presentation";
 import type { leadStatuses } from "@/lib/vigil/contact/contract";
 export async function getLeadHub(input: Record<string, unknown>) {
   const filters = readLeadFilters({ ...input, page: typeof input.page === 'number' ? String(input.page) : input.page });
   const ctx = await requireOrgContext("/dashboard/leads"), client = await createClient();
   const page = filters.page;
-  let query = client.from("leads").select("*",{count:"exact"}).eq("organization_id",ctx.organization.id);
+  const since=leadPeriodStart(filters.period,ctx.organization.timezone);
+  const scoped=()=>{let q=client.from("leads").select("*",{count:"exact"}).eq("organization_id",ctx.organization.id);if(since)q=q.gte("received_at",since);if(filters.product)q=q.contains("metadata",{products:[{productId:filters.product,...(filters.collection?{collectionId:filters.collection}:{})}]});return q;};
+  let query = scoped();
   if (filters.status) query = query.eq("status",filters.status as typeof leadStatuses[number]);
   if (filters.source) query = query.eq("source",filters.source);
   if (filters.view === 'unread') query = query.is("read_at",null);
   if (filters.q?.trim()) query = query.textSearch("search_document",filters.q.trim().slice(0,200),{type:"websearch",config:"simple"});
-  const [rows, unread,settings,sites] = await Promise.all([
+  const [rows, unread,settings,sites,activity,total] = await Promise.all([
     query.order("received_at",{ascending:false}).order("id",{ascending:false}).range((page-1)*25,page*25-1),
-    client.from("leads").select("id",{head:true,count:"exact"}).eq("organization_id",ctx.organization.id).is("read_at",null),
+    scoped().is("read_at",null).limit(0),
     client.from("website_contact_settings").select("*").eq("organization_id",ctx.organization.id),
     client.from("websites").select("id,name,status").eq("organization_id",ctx.organization.id),
+    scoped().order("received_at",{ascending:false}).order("id",{ascending:false}).limit(4),
+    scoped().limit(0),
   ]);
-  for (const result of [rows,unread,settings,sites]) if (result.error) throw result.error;
-  return {ctx,leads:rows.data??[],count:rows.count??0,unread:unread.count??0,settings:settings.data??[],sites:sites.data??[],page};
+  for (const result of [rows,unread,settings,sites,activity,total]) if (result.error) throw result.error;
+  const spotlight=await getSpotlight(client,ctx.organization.id,since);
+  return {spotlight,activity:activity.data??[],total:total.count??0,timezone:ctx.organization.timezone,ctx,leads:rows.data??[],count:rows.count??0,unread:unread.count??0,settings:settings.data??[],sites:sites.data??[],page};
 }
 export async function getLeadDetail(id: string) {
   const ctx = await requireOrgContext("/dashboard/leads"), client = await createClient();

@@ -1,4 +1,6 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { requireOrgContext } from "@/lib/vigil/auth/session";
 import { FEATURES, resolveEntitlements } from "@/lib/vigil/entitlements";
 import { getOrgWebsites } from "@/lib/vigil/queries/dashboard";
@@ -36,6 +38,7 @@ export default async function BookingsPage({
     view = ["requests", "history", "setup"].includes(String(params.view))
       ? String(params.view)
       : "upcoming",
+    resource = z.uuid().safeParse(params.resource).data,
     page = Math.max(1, Math.min(10000, Number(params.page) || 1)),
     data = await getBookings(
       typeof params.website === "string" ? params.website : undefined,
@@ -43,6 +46,7 @@ export default async function BookingsPage({
       page,
       z.uuid().safeParse(params.lead).success ? String(params.lead) : undefined,
       {
+        resource: view !== "setup" ? resource : undefined,
         mode: calendarModes.includes(params.calendar as CalendarMode)
           ? (params.calendar as CalendarMode)
           : "week",
@@ -53,6 +57,7 @@ export default async function BookingsPage({
             : undefined,
       },
     );
+  if ((data.enabled && data.resourceUnavailable) || (resource && !data.site)) notFound();
   if (!data.enabled && data.notRequested) {
     const sites = await getOrgWebsites(ctx.organization.id);
     const selected = sites.find((s) => s.id === params.website) ?? sites[0];
@@ -69,7 +74,7 @@ export default async function BookingsPage({
       ["owner", "manager"].includes(data.ctx.role),
     website = data.site?.id ?? "",
     href = (v: string, p = 1) =>
-      `/dashboard/bookings?website=${website}&view=${v}&page=${p}${z.uuid().safeParse(params.lead).success ? `&lead=${params.lead}` : ""}`;
+      `/dashboard/bookings?website=${website}&view=${v}&page=${p}${z.uuid().safeParse(params.lead).success ? `&lead=${params.lead}` : ""}${resource && v !== "setup" ? `&resource=${resource}` : ""}`;
   const calendarStatus =
     data.enabled &&
     view === "setup" &&
@@ -103,12 +108,7 @@ export default async function BookingsPage({
     );
   return (
     <div className="lead-hub booking-workspace">
-      <header className="lead-page-heading booking-page-heading">
-        <div>
-          <h1>Bookings</h1>
-          <p>Your schedule, customer requests and booking preferences.</p>
-        </div>
-      </header>
+      <DashboardHeading title="Bookings" description="Your schedule, customer requests and booking preferences."/>
       {!data.enabled ? (
         <div className="lead-empty">
           <CalendarDays size={28} />
@@ -179,11 +179,31 @@ export default async function BookingsPage({
               </Link>
             ))}
           </nav>
+          {view === "upcoming" && data.enabled && data.calendar && data.selectedResource && (
+            <section className="booking-toolbar" aria-label="Resource availability">
+              <div>
+                <strong>{data.selectedResource.name}</strong>
+                <p>{data.calendar.date} · {data.settings?.time_zone ?? "UTC"}</p>
+              </div>
+              {!data.eligible || !data.selectedResource.active ? <p>Availability is paused for this resource.</p>
+                : data.selectedResource.kind === "table" ? <p>Check dining availability with a party size in the website’s reservation form.</p>
+                : data.availabilityUnavailable ? <p>Available times could not be loaded.</p>
+                : data.availability.length ? <div>
+                  <p>Available times by service</p>
+                  {[...new Set(data.availability.map(slot => slot.service_id))].map(service => {
+                    const slots = data.availability.filter(slot => slot.service_id === service);
+                    const format = new Intl.DateTimeFormat("en-US", { timeZone: data.settings?.time_zone ?? "UTC", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+                    return <details key={service}><summary>{slots[0].service_name} · {slots.length} available</summary><p>{slots.map(slot => format.format(new Date(slot.starts_at))).join(" · ")}</p></details>;
+                  })}
+                </div> : <p>No available times for active services on this date.</p>}
+            </section>
+          )}
           {view === "upcoming" && data.calendar ? (
             <BookingViewport>
               <BookingCalendar
                 key={website}
                 website={website}
+                resource={resource ?? ""}
                 timeZone={data.settings?.time_zone ?? "UTC"}
                 mode={data.calendar.mode}
                 date={data.calendar.date}

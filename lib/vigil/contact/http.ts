@@ -77,7 +77,7 @@ export async function readBoundedJson(request: Request): Promise<unknown> {
 export function submissionFingerprint(input: ContactSubmission): string {
   // Object key order cannot create a different submission; CAPTCHA tokens change on retry.
   return createHash("sha256").update(JSON.stringify({name: input.name, email: input.email, phone: input.phone ?? "", message: input.message,
-    source: input.source, sourcePage: input.sourcePage, details: Object.entries(input.details).sort(([a],[b])=>a.localeCompare(b))})).digest("hex");
+    source: input.source, sourcePage: input.sourcePage, ...(input.products?.length?{products:input.products,productRuntimeId:input.productRuntimeId}:{}), details: Object.entries(input.details).sort(([a],[b])=>a.localeCompare(b))})).digest("hex");
 }
 export async function handleContact(request: Request, websiteId: string, deps = defaults): Promise<Response> {
   const origin = registeredOrigin(request.headers.get("origin"));
@@ -113,12 +113,14 @@ export async function handleContact(request: Request, websiteId: string, deps = 
     await limit(admin, "contact:verification", websiteId, 300, 3600);
     if (!await deps.verify(input.captchaToken, new URL(origin).hostname, ip, secret))
       throw new ContactError(403, "Verification failed or expired. Please try again.");
-    const { data, error } = await admin.rpc("capture_website_lead", {
+    const { data, error } = await admin.rpc(input.products?.length?"capture_product_website_lead":"capture_website_lead", {
+      ...(input.products?.length?{p_products:input.products,...(input.productRuntimeId?{p_runtime:input.productRuntimeId}:{})}:{}),
       p_website: websiteId, p_origin: origin, p_key: input.submissionId, p_hash: submissionFingerprint(input),
       p_contact: { name: input.name, email: input.email, ...(input.phone ? {phone: input.phone} : {}), details: input.details },
       p_message: input.message, p_source: input.source, p_page: input.sourcePage,
     });
     if (error) {
+      if (error.code === "22023" || error.code === "22P02") throw new ContactError(422,"This product or variant is no longer available. Reload the product page or send a general inquiry.");
       if (error.code === "23505") throw new ContactError(409, "This inquiry changed after sending. Start a new inquiry.");
       if (error.code === "P0001") throw new ContactError(429, "This website has reached its inquiry limit. Please use email.");
       if (error.code === "42501") throw new ContactError(403, "This contact form is no longer connected.");

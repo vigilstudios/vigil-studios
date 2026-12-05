@@ -91,7 +91,7 @@ function overlayRaw(contentModule:ContentModule,record:ContentRecord,config:Adap
  if(contentModule==='team'){row.role=str(d.role);row.bio=str(d.description);if(first)row.image=imageValue(first);else delete row.image;}
  if(nested)outer.product=row;return outer;
 }
-export function applyBindings(site:SiteDefinition,collections:BoundCollection[],hideEmpty=false,mode:'draft'|'published'='published'):SiteDefinition{
+export function applyBindings(site:SiteDefinition,collections:BoundCollection[],hideEmpty=false,mode:'draft'|'published'='published',registerInquiry?:(pageId:string,sectionId:string,product:unknown,collectionId:string,recordId:string)=>void):SiteDefinition{
  const next=structuredClone(site);
  // Explicit product displays share the source collection, including across pages.
  // Only the caller's website-scoped, authorized snapshots can supply these records.
@@ -106,6 +106,7 @@ export function applyBindings(site:SiteDefinition,collections:BoundCollection[],
     const catalogue=productCatalogue(source),products=selectedProducts(catalogue,setting);
     if(hideEmpty&&!products.length){hidden=true;break;}
     section=materializeProducts(section,field,products);
+    for(const product of products) if(product.recordId)registerInquiry?.(page.id,section.id,product.value,source.id,product.recordId);
    }
    if(hidden)page.sections=page.sections.filter(s=>s.id!==original.id);
    else page.sections=page.sections.map(s=>s.id===original.id?section:s);
@@ -123,7 +124,11 @@ export function applyBindings(site:SiteDefinition,collections:BoundCollection[],
   const displayed=policy?featuredSlots(c.records,policy).filter((r):r is ContentRecord=>Boolean(r)):c.records.filter(r=>!r.deleted);
   if(mode==='published'&&!policy&&section.contentHub?.[c.binding.field]){const settings={...section.contentHub};delete settings[c.binding.field];section.contentHub=Object.keys(settings).length?settings:undefined;}
   if(hideEmpty&&!displayed.length){page!.sections=page!.sections.filter(s=>s.id!==c.binding.sectionId);continue;}
-  const rows=displayed.map(r=>overlayRaw(c.binding.module,r,config));
+  const rows=displayed.map(record=>{
+   const row=overlayRaw(c.binding.module,record,config);
+   if(c.binding.module==='products')registerInquiry?.(page!.id,section.id,row,c.id,record.id);
+   return row;
+  });
   (section.content as ObjectValue)[c.binding.field]=c.config.singleton?rows[0]:rows;
  }
  return parseSiteDefinition(next);
@@ -173,5 +178,5 @@ export function configFromLab(site:SiteDefinition,collection:BoundCollection):Ad
 
 /** Safe, serializable choices for this website's Lab. Media addresses are provided by the caller. */
 export function productCatalogue(collection:BoundCollection):ProductCatalogue{
- return {key:collection.binding.key,label:`${collection.binding.label} · ${collection.binding.sectionId}`,products:collection.records.filter(r=>!r.deleted).map(record=>{const value=overlayRaw('products',record,collection.config);return {id:productSourceId(value),title:record.data.title,featured:record.featured,featuredOrder:record.featuredOrder,value};})};
+ return {key:collection.binding.key,label:`${collection.binding.label} · ${collection.binding.sectionId}`,products:collection.records.filter(r=>!r.deleted).map(record=>{const value=overlayRaw('products',record,collection.config);return {id:productSourceId(value),recordId:record.id,title:record.data.title,featured:record.featured,featuredOrder:record.featuredOrder,value};})};
 }

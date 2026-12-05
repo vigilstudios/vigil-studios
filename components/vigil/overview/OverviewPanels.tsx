@@ -386,7 +386,7 @@ export function TrafficPanel({
                 points={report.series}
                 view={view}
                 label="Visitors"
-                color="var(--ov-royal)"
+                color="var(--workspace-traffic-color, var(--ov-royal))"
               />
             ) : (
               <p className="ov-footnote">No daily observations yet.</p>
@@ -399,7 +399,7 @@ export function TrafficPanel({
                   ? "Visitor sources"
                   : "Top pages by page views"
               }
-              color="var(--ov-royal)"
+              color="var(--workspace-traffic-color, var(--ov-royal))"
             />
           )
         ) : (

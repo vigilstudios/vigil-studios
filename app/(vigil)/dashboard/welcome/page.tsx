@@ -1,3 +1,4 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/vigil/ui";
@@ -14,9 +15,9 @@ export default async function WelcomePage() {
   const invitations = await listMyInvitations();
 
   return (
-    <div className="mx-auto max-w-lg py-8">
+    <div>
+      <DashboardHeading title="Welcome to Vigil" description="Your account and workspace invitations."/>
       <Card>
-        <h1 className="text-xl font-semibold">Welcome to Vigil</h1>
         <p className="mt-3 text-sm leading-6 text-[color:var(--text-secondary)]">
           You are signed in as{" "}
           <strong className="text-[color:var(--text-primary)]">

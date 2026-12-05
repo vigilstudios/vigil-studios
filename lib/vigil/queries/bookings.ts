@@ -15,7 +15,7 @@ export async function getBookings(
   view = "upcoming",
   page = 1,
   lead?: string,
-  options?: { mode: CalendarMode; date?: string; appointment?: string },
+  options?: { mode: CalendarMode; date?: string; appointment?: string; resource?: string },
 ) {
   const asOf = Date.now();
   const ctx = await requireOrgContext("/dashboard/bookings"),
@@ -40,7 +40,9 @@ export async function getBookings(
     ctx.organization.id,
     sites,
   );
-  const site = visibleSites.find((s) => s.id === websiteId) ?? visibleSites[0];
+  const site = websiteId
+    ? visibleSites.find((s) => s.id === websiteId)
+    : visibleSites[0];
   if (!site)
     return {
       asOf,
@@ -50,13 +52,16 @@ export async function getBookings(
       enabled: false as const,
       notRequested: true,
     };
-  const settings = await client
-    .from("booking_settings")
-    .select("*")
-    .eq("website_id", site.id)
-    .eq("organization_id", ctx.organization.id)
-    .maybeSingle();
+  const [settings, resources] = await Promise.all([
+    client.from("booking_settings").select("*")
+      .eq("website_id", site.id).eq("organization_id", ctx.organization.id).maybeSingle(),
+    client.from("booking_resources").select("*")
+      .eq("website_id", site.id).eq("organization_id", ctx.organization.id).order("created_at"),
+  ]);
   if (settings.error) throw settings.error;
+  if (resources.error) throw resources.error;
+  const resource = options?.resource;
+  const resourceUnavailable = Boolean(resource && !resources.data?.some((r) => r.id === resource));
   const mode = options?.mode ?? "week",
     date =
       options?.date && validDate(options.date)
@@ -88,29 +93,21 @@ export async function getBookings(
       `status.in.(declined,cancelled,completed,no_show,expired),ends_at.lt.${new Date(asOf).toISOString()},and(status.eq.requested,request_expires_at.lte.${new Date(asOf).toISOString()})`,
     );
   if (lead) agenda = agenda.eq("lead_id", lead);
-  const [resources, services, blocks, appointments, eligible, project] =
+  if (resource) agenda = agenda.eq("resource_id", resource);
+  let blockQuery = client.from("booking_blocks").select("*")
+    .eq("website_id", site.id).eq("organization_id", ctx.organization.id)
+    .gte("ends_at", range?.start ?? new Date(asOf).toISOString())
+    .lt("starts_at", range?.end ?? "2100-01-01T00:00:00Z");
+  if (resource) blockQuery = blockQuery.eq("resource_id", resource);
+  const [services, blocks, appointments, eligible, project] =
     await Promise.all([
-      client
-        .from("booking_resources")
-        .select("*")
-        .eq("website_id", site.id)
-        .eq("organization_id", ctx.organization.id)
-        .order("created_at"),
       client
         .from("booking_services")
         .select("*")
         .eq("website_id", site.id)
         .eq("organization_id", ctx.organization.id)
         .order("created_at"),
-      client
-        .from("booking_blocks")
-        .select("*")
-        .eq("website_id", site.id)
-        .eq("organization_id", ctx.organization.id)
-        .gte("ends_at", range?.start ?? new Date().toISOString())
-        .lt("starts_at", range?.end ?? "2100-01-01T00:00:00Z")
-        .order("starts_at")
-        .limit(500),
+      blockQuery.order("starts_at").limit(500),
       agenda
         .order("starts_at", { ascending: view !== "history" })
         .order("id")
@@ -151,8 +148,16 @@ export async function getBookings(
         .limit(1000)
     : { data: [], error: null };
   if (events.error) throw events.error;
+  const selectedResource = resources.data?.find(row => row.id === resource);
+  const availability = range && eligible.data && selectedResource?.active && selectedResource.kind !== "table"
+    ? await client.rpc("booking_resource_availability", { p_website: site.id, p_resource: selectedResource.id, p_day: date })
+    : null;
   return {
+    availability: availability?.data ?? [],
+    availabilityUnavailable: Boolean(availability?.error),
+    selectedResource,
     calendar: range ? { mode, date, selected: selected ?? null } : null,
+    resourceUnavailable,
     asOf,
     events: events.data ?? [],
     ctx,

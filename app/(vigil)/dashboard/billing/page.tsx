@@ -33,7 +33,7 @@ export default async function BillingPage() {
 
   return (
     <div>
-      <PageHeader title="Subscription and billing" description="Your Vigil plan funds hosting, security, platform access and the service level you chose." />
+      <PageHeader title="Subscription" description="Your plan, billing and included services." />
 
       {!subscription ? (
         <EmptyState

@@ -14,6 +14,178 @@ export type Database = {
   }
   public: {
     Tables: {
+      shopify_oauth_states: {
+        Row: {
+          expires_at: string
+          organization_id: string
+          shop: string
+          state_hash: string
+          user_id: string
+          website_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          organization_id: string
+          shop: string
+          state_hash: string
+          user_id: string
+          website_id: string
+        }
+        Update: {
+          expires_at?: string
+          organization_id?: string
+          shop?: string
+          state_hash?: string
+          user_id?: string
+          website_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopify_oauth_states_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopify_oauth_states_website_id_fkey"
+            columns: ["website_id"]
+            isOneToOne: false
+            referencedRelation: "websites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shopify_credentials: {
+        Row: {
+          connected_at: string | null
+          last_read_at: string | null
+          lease_id: string | null
+          lease_until: string | null
+          organization_id: string
+          provider_link_id: string
+          sealed_tokens: string | null
+          website_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          connected_at?: string | null
+          last_read_at?: string | null
+          lease_id?: string | null
+          lease_until?: string | null
+          organization_id: string
+          provider_link_id: string
+          sealed_tokens?: string | null
+          website_id: string
+        }
+        Update: {
+          connected_at?: string | null
+          last_read_at?: string | null
+          lease_id?: string | null
+          lease_until?: string | null
+          organization_id?: string
+          provider_link_id?: string
+          sealed_tokens?: string | null
+          website_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopify_credentials_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopify_credentials_provider_link_id_fkey"
+            columns: ["provider_link_id"]
+            isOneToOne: true
+            referencedRelation: "provider_links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopify_credentials_website_id_fkey"
+            columns: ["website_id"]
+            isOneToOne: true
+            referencedRelation: "websites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_booking_resources: {
+        Row: {
+          collection_id: string
+          product_id: string
+          website_id: string
+          organization_id: string
+          resource_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          collection_id: string
+          product_id: string
+          website_id: string
+          organization_id: string
+          resource_id: string
+        }
+        Update: {
+          collection_id?: string
+          product_id?: string
+          website_id?: string
+          organization_id?: string
+          resource_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_booking_resources_collection_id_website_id_organiz_fkey"
+            columns: ["collection_id", "website_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "website_content_collections"
+            referencedColumns: ["id", "website_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "product_booking_resources_resource_id_website_id_organizat_fkey"
+            columns: ["resource_id", "website_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "booking_resources"
+            referencedColumns: ["id", "website_id", "organization_id"]
+          },
+        ]
+      }
+      workspace_brands: {
+        Row: {
+          organization_id: string
+          primary_color: string
+          secondary_color: string | null
+          logo_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          primary_color: string
+          secondary_color?: string | null
+          logo_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          organization_id?: string
+          primary_color?: string
+          secondary_color?: string | null
+          logo_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_brands_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appointment_events: {
         Row: {
           actor_user_id: string | null
@@ -4466,6 +4638,56 @@ export type Database = {
       }
     }
     Functions: {
+      booking_resource_availability: {
+        Args: { p_day: string; p_resource: string; p_website: string }
+        Returns: {
+          service_id: string
+          service_name: string
+          starts_at: string
+        }[]
+      }
+      record_shopify_uninstall: {
+        Args: { p_at: string; p_event: string; p_shop: string }
+        Returns: undefined
+      }
+      reserve_shopify_connection: {
+        Args: {
+          p_lease: string
+          p_org: string
+          p_shop: string
+          p_website: string
+        }
+        Returns: boolean
+      }
+      link_product_booking_resource: {
+        Args: { p_collection: string; p_product: string; p_resource?: string }
+        Returns: undefined
+      }
+      product_inquiry_counts: {
+        Args: { p_org: string; p_products?: Json; p_since?: string }
+        Returns: {
+          collection_id: string
+          inquiries: number
+          last_received: string
+          product_id: string
+        }[]
+      }
+      capture_product_website_lead: {
+        Args: {
+          p_contact: Json
+          p_hash: string
+          p_key: string
+          p_message: string
+          p_origin: string
+          p_page: string
+          p_products: Json
+          p_runtime?: string
+          p_source: string
+          p_website: string
+        }
+        Returns: string
+      }
+      website_product_access: { Args: { p_website: string }; Returns: Json }
       list_customer_accounts: {
         Args: { p_filter?: string; p_page?: number; p_search?: string }
         Returns: Json
@@ -5472,6 +5694,28 @@ export type Database = {
   }
   vigil: {
     Tables: {
+      legacy_product_access: {
+        Row: {
+          website_id: string
+          organization_id: string
+          reason: string
+          recorded_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          website_id: string
+          organization_id: string
+          reason: string
+          recorded_at?: string
+        }
+        Update: {
+          website_id?: string
+          organization_id?: string
+          reason?: string
+          recorded_at?: string
+        }
+        Relationships: []
+      }
       contact_secret_refs: {
         Row: {
           creation_started_at: string | null
@@ -6366,6 +6610,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      collection_authoring_access: {
+        Args: { p_actor: string; p_module: string; p_website: string }
+        Returns: boolean
+      }
+      product_booking_access: {
+        Args: { p_org: string; p_website: string }
+        Returns: boolean
+      }
+      product_authoring_access: {
+        Args: { p_actor: string; p_website: string }
+        Returns: boolean
+      }
+      product_access: { Args: { p_website: string }; Returns: Json }
       booking_choose_resource: {
         Args: {
           p_after: number

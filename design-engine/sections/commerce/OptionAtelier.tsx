@@ -108,6 +108,7 @@ export function OptionAtelier({
         </div>
         <p className="de-commerce-guidance">{content.guidance}</p>
         <ProductLink
+          variantId={variant?.id ?? null}
           product={{
             ...content.product,
             destination: variant?.destination ?? content.product.destination,

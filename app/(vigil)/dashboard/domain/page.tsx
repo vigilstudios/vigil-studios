@@ -1,3 +1,4 @@
+import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getDomainLaunchProfile } from "@/lib/vigil/domain-engine/launch-profile";
@@ -27,7 +28,7 @@ import { ConnectDomainForm } from "./ConnectDomainForm";
 import { DomainGuidePanel } from "./DomainGuidePanel";
 import { DomainOptions } from "./DomainOptions";
 import {
-  DomainIntro,
+
   DomainSectionHeading,
 } from "@/components/vigil/domain-engine/DomainSetupUI";
 import styles from "@/components/vigil/domain-engine/domain-workspace.module.css";
@@ -197,11 +198,7 @@ export default async function DomainPage({
 
   return (
     <div className={styles.workspace}>
-      {flow === "choose" ? (
-        <DomainIntro titleLevel={1} />
-      ) : (
-        <h1 className={styles.sr}>Website address</h1>
-      )}
+      <DashboardHeading title="Domain" description="Connect and manage your website address."/>
       {adminManaging ? (
         <details className={styles.adminTools}>
           <summary>Admin tools · {ctx.organization.name}</summary>
