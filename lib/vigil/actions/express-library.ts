@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireStaffOrThrow } from "@/lib/vigil/auth/session";
 import { ValidationError, NotFoundError, toActionError, type ActionResult } from "@/lib/vigil/auth/errors";
 import { blankExpressSite, parseExpressDraft } from "@/lib/vigil/express/document";
+import { structuredAcquisitionVariant } from "@/lib/vigil/express/acquisition-site";
 import { runtimeManifest } from "@/lib/vigil/professional/workspace";
 import { slugify } from "@/lib/vigil/format";
 import type { Json } from "@/types/database.types";
@@ -31,7 +32,16 @@ export async function saveExpressVariant(id: string, revision: number, input: un
  try {
   const staff = await requireStaffOrThrow(); z.string().uuid().parse(id); z.number().int().positive().parse(revision); z.boolean().parse(publish);
   const draft = parseExpressDraft(input, id, publish);
-  if (publish && draft.kind === "site") draft.engineVersion = (await runtimeManifest()).version;
+  if (publish && draft.kind === "site") {
+   draft.engineVersion = (await runtimeManifest()).version;
+   if (draft.acquisition) {
+    try {
+     await structuredAcquisitionVariant(id, draft);
+    } catch (error) {
+     throw new ValidationError(error instanceof Error ? error.message : "Invalid Lead Gen bindings.");
+    }
+   }
+  }
   const client = await createClient();
   const { data, error } = await client.from("express_variants").update({ draft: draft as unknown as Json, revision: revision + 1, updated_by: staff.user.id,
    ...(publish ? { published: draft as unknown as Json, published_revision: revision + 1 } : {}),

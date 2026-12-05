@@ -5,7 +5,7 @@ export const MAX_ACQUISITION_HTML_BYTES = 64 * 1024;
 const capabilities = z.enum(["inquiry", "services", "menu", "booking-preview", "catalog"]);
 const fields = z.enum(["business_name", "category", "locality", "description", "services"]);
 const tags = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/);
-const metadata = z.object({
+export const acquisitionMetadata = z.object({
   vertical: z.string().regex(/^[a-z][a-z0-9_]{0,39}$/),
   capabilities: z.array(capabilities).min(1).max(5),
   styles: z.array(tags).max(12).default([]),
@@ -18,7 +18,7 @@ export function acquisitionVariant(slug: string, html: string) {
   if (comments.length !== 1 || Buffer.byteLength(html) > MAX_ACQUISITION_HTML_BYTES) {
     throw new Error("A Lead Gen shell needs one metadata comment and at most 64 KiB of HTML.");
   }
-  const options = metadata.parse(JSON.parse(comments[0][1]));
+  const options = acquisitionMetadata.parse(JSON.parse(comments[0][1]));
   const source = html.replace(comments[0][0], "");
   const bound = [...source.matchAll(/<!--\s*vigil:([a-z_]+)\s*-->([^<>]*)<!--\s*\/vigil\s*-->/g)]
     .map(match => fields.parse(match[1]));
@@ -37,8 +37,11 @@ export function acquisitionVariant(slug: string, html: string) {
   return {
     id: slug,
     revision: createHash("sha256").update(html).digest("hex"),
+    format: "html" as const, status: "published" as const, eligible: true as const,
     ...options,
     required_fields: needed,
     html,
   };
 }
+
+export type AcquisitionMetadata = z.infer<typeof acquisitionMetadata>;

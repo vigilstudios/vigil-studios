@@ -24,12 +24,24 @@ facts inside bindings and keep unbound editorial text neutral. Use inline CSS, l
 anchors and embedded images. Lab presets for prospect concepts exclude scripts, embeds,
 live forms and external assets. Maximum template HTML size is 64 KiB.
 
-`GET /api/express/acquisition` reads the published Lab projection and returns portable
-shells with `version: 1`, stable slugs, SHA-256 revisions and compatibility requirements.
-Saving a draft leaves the published reference intact. Archiving a variant or publishing
-a revision without the opt-in marker removes it from new matching. Lead Gen checks the
-revision and materializes separate snapshot files. Dynamic personalization of the structured
-Design Engine document format remains pending.
+Structured Design Engine templates use the same published lifecycle. In the Lab
+editor's Lead Gen metadata field, enter the same JSON and put
+`{{vigil.business_name}}`, `{{vigil.category}}`, `{{vigil.locality}}`, and
+`{{vigil.description}}` in the corresponding visible copy. A business name is
+required. This renderer supports static inquiry concepts with text fields, portable
+Lab library still images, and internal section links. Content such as working
+forms, bookings, shop actions, embedded video, and structured menu or catalog
+lists needs a separately validated renderer capability. Use neutral, authorized
+art and remove example-specific claims, contact routes, testimonials, and statistics
+before opting in.
+
+`GET /api/express/acquisition` reads the published Lab projection and returns
+`version: 1`, stable slugs, SHA-256 revisions, bindings, and rendering formats.
+A structured design is rendered to the same portable format using its pinned
+Design Engine CSS and fonts. Republish after a runtime upgrade to revalidate the
+design. Existing personalized snapshots carry the old bytes and assets. Saving a
+draft leaves the published reference intact. Archiving or publishing without
+Lead Gen eligibility removes the snapshot from future matching.
 
 **Written 27 Aug 2026.** The selling side of the Express tier. The templates
 themselves are built in the sibling `vigil-leadgen` repo; this repo is the shop

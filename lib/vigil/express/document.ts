@@ -1,4 +1,4 @@
-import { acquisitionVariant } from "./acquisition";
+import { acquisitionMetadata, acquisitionVariant, type AcquisitionMetadata } from "./acquisition";
 import { hasNativeBookingComponent } from "./booking-policy";
 import { z } from "zod";
 import { parseSiteDefinition } from "@/design-engine/site/persistence";
@@ -15,7 +15,7 @@ const metadata = z.object({
  example: z.string().trim().max(120), description: z.string().trim().max(1000),
  accent: z.string().regex(/^#[0-9a-f]{6}$/i), engineVersion: z.string().regex(/^v1-[a-f0-9]{20}$/).optional(),
 });
-export type ExpressDraft = z.infer<typeof metadata> & ({ kind: "site"; site: SiteDefinition } | { kind: "html"; html: string });
+export type ExpressDraft = z.infer<typeof metadata> & ({ kind: "site"; site: SiteDefinition; acquisition?: AcquisitionMetadata } | { kind: "html"; html: string });
 export type ExpressTemplate = { slug: string; variant: string; industry: string; example: string; description: string; accent: string; status: "available" | "coming"; previewUrl?: string; nativeBookings?: boolean };
 export function parseExpressDraft(input: unknown, id?: string, publishing = false): ExpressDraft {
  if (JSON.stringify(input).length > 2_000_000) throw new ValidationError("A variant can contain up to 2 MB of content.");
@@ -33,6 +33,7 @@ export function parseExpressDraft(input: unknown, id?: string, publishing = fals
   return { ...base, kind: "html", html: source.html };
  }
  const site = parseSiteDefinition(source.site);
+ const acquisition = acquisitionMetadata.optional().parse(z.object({ acquisition: z.unknown().optional() }).parse(input).acquisition);
  if (id && site.id !== `express-${id}`) throw new ValidationError("This document belongs to another Express variant.");
  assertPortableSources(site);
  if (selectedAssetUrls(site).length) throw new ValidationError("Express templates must use library media or public images, not private customer assets.");
@@ -44,7 +45,7 @@ export function parseExpressDraft(input: unknown, id?: string, publishing = fals
   if (issues.length) throw new ValidationError(issues.map(issue => issue.message).join(" "));
   assertComposition(resolvePageComposition(site, site.pages[0].id));
  }
- return { ...base, kind: "site", site };
+ return { ...base, kind: "site", site, ...(acquisition ? { acquisition } : {}) };
 }
 export function blankExpressSite(id: string, title: string): SiteDefinition {
  return { ...emptyProjectSite(id, title), id: `express-${id}` };

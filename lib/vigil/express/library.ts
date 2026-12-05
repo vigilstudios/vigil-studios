@@ -1,3 +1,4 @@
+import { structuredAcquisitionVariant } from "./acquisition-site";
 import { acquisitionVariant } from "./acquisition";
 import "server-only";
 import { getPublicSupabaseEnv } from "@/lib/supabase/env";
@@ -26,17 +27,27 @@ export async function publishedAcquisitionVariants(client?: DbClient) {
  if (!client && !getPublicSupabaseEnv()) return [];
  const { data, error } = await (client ?? await createClient())
   .from("published_express_variants").select("slug,published")
-  .eq("published->>kind", "html").like("published->>html", "%vigil-acquisition%").order("slug");
+  .order("slug");
  if (error) throw error;
- return (data ?? []).flatMap(({ slug, published }) => {
-  if (!slug || !published || typeof published !== "object" || Array.isArray(published) ||
-      typeof published.html !== "string") return [];
+ const entries = [];
+ for (const { slug, published } of data ?? []) {
+  if (!slug || !published || typeof published !== "object" || Array.isArray(published)) continue;
   try {
-   const entry = acquisitionVariant(slug, published.html);
-   return entry ? [entry] : [];
+   const entry = published.kind === "html" && typeof published.html === "string"
+    ? acquisitionVariant(slug, published.html)
+    : published.kind === "site" && published.acquisition
+     ? await structuredFromPublished(slug, published)
+     : null;
+   if (entry) entries.push(entry);
   } catch {
-   // Historical imports may predate validation. Omit any invalid opt-in.
-   return [];
+   // Malformed or incompatible published revisions remain outside acquisition.
+   continue;
   }
- });
+ }
+ return entries;
+}
+
+async function structuredFromPublished(slug: string, published: unknown) {
+ const draft = parseExpressDraft(published);
+ return draft.kind === "site" ? structuredAcquisitionVariant(slug, draft) : null;
 }
