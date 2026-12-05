@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- Authorized signed catalog images. */
 import Link from 'next/link';
 import { useState } from 'react';
-import { Package, Search } from 'lucide-react';
+import { Package, Plus, Search } from 'lucide-react';
 import { productHref, type CatalogProduct } from '@/lib/vigil/products/contract';
 
 const pageSize = 25;
@@ -39,9 +39,15 @@ export function ProductCatalog({ collections, products, canWrite }: {
         <h2 id="product-catalog-heading"><Package size={17} aria-hidden="true" /> Product catalog</h2>
         <p>Manage listings, media, pricing labels and publication.</p>
       </div>
-      {collections.length === 1 && <Link className="lead-button products-manage" href={productHref(collections[0].id)}>
-        {canWrite ? 'Manage catalog' : 'Open catalog'} →
-      </Link>}
+      {collections.length === 1 ? <Link className={canWrite ? 'products-add' : 'lead-button products-manage'}
+        href={productHref(collections[0].id) + (canWrite ? '?add=1' : '')}>
+        {canWrite ? <><Plus size={15} aria-hidden="true" />Add product</> : 'Open catalog →'}
+      </Link> : canWrite && collections.length > 1 && <details className="products-add-options">
+        <summary className="products-add"><Plus size={15} aria-hidden="true" />Add product</summary>
+        <ul aria-label="Choose a collection">{collections.map(collection => <li key={collection.id}>
+          <Link href={`${productHref(collection.id)}?add=1`}>{collection.label}</Link>
+        </li>)}</ul>
+      </details>}
     </header>
     <div className="products-controls" role="search" aria-label="Filter products">
       <label className="products-search"><Search size={15} aria-hidden="true" />
@@ -74,7 +80,7 @@ export function ProductCatalog({ collections, products, canWrite }: {
     {!results.length && <div className="products-empty">
       <Package size={28} aria-hidden="true" />
       <h3>{products.length ? 'No products match these filters' : 'Your catalog is ready for its first product'}</h3>
-      <p>{products.length ? 'Try another search or status.' : canWrite ? 'Open a collection to add a product.' : 'A catalog editor can add the first product.'}</p>
+      <p>{products.length ? 'Try another search or status.' : canWrite ? 'Add a photo, name and price to get started.' : 'A catalog editor can add the first product.'}</p>
     </div>}
     <footer><span role="status">{results.length} products · Page {current} of {pages}</span>
       <div><button type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>Previous</button>

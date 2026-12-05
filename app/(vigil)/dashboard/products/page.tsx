@@ -68,9 +68,9 @@ export default async function Products({ searchParams }: {
       <input type="hidden" name="view" value={activeView} />
       <button>Open</button>
     </form>}
-    {!site ? <section className="products-panel">
-      <h2>Your product catalog starts here</h2><p>Products appears when your website has a configured catalog.</p>
-      <Link href="/dashboard/requests">Ask Vigil about a catalog</Link>
+    {!site?.products.enabled ? <section className="products-panel">
+      <h2>Set up your product catalog</h2><p>Add a catalog to your Vigil website so you can publish photos, descriptions and prices from Products.</p>
+      <Link href="/dashboard/requests">Request catalog setup</Link>
     </section> : !allowed ? <section className="products-panel">
       <h2>{site.products.native ? 'Products opens at launch' : 'Products access'}</h2>
       <p>Products Lite is included with Professional websites on Basic, and Express websites on Care or higher. Commerce Pro starts with Professional and Care.</p>

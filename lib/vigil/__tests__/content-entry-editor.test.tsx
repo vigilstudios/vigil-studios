@@ -31,6 +31,14 @@ describe('client content entry editor',()=>{
   expect(render({dirty:true,isDraft:true,changes:1})).toContain('Publish changes (1)');
   const p=props();expect(render({dirty:true,changes:1,collection:{...p.collection,deliveryPending:true}})).toMatch(/disabled=""[^>]*>Publish changes/);
  });
+ it('publishes a single new product only when there are no other draft changes',()=>{
+  const html=render({addingProduct:true,dirty:true,changes:1});
+  expect(html).toContain('Add product');expect(html).toContain('Add product photo');
+  expect(html).toMatch(/class="hub-primary">Publish product/);
+  expect(render({addingProduct:true,dirty:true,changes:2})).toMatch(/disabled=""[^>]*>Publish product/);
+  const p=props();
+  expect(render({addingProduct:true,dirty:true,changes:1,collection:{...p.collection,deliveryPending:true}})).toMatch(/disabled=""[^>]*>Publish product/);
+ });
  it('keeps read-only access and ongoing uploads protected',()=>{
   expect(render({canWrite:false})).toMatch(/<fieldset[^>]*disabled=""/);
   expect(render({canWrite:false})).not.toContain('Publish changes');
