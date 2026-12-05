@@ -1,3 +1,4 @@
+import { acquisitionVariant } from "./acquisition";
 import { hasNativeBookingComponent } from "./booking-policy";
 import { z } from "zod";
 import { parseSiteDefinition } from "@/design-engine/site/persistence";
@@ -22,6 +23,13 @@ export function parseExpressDraft(input: unknown, id?: string, publishing = fals
  const source = z.object({ kind: z.enum(["site", "html"]), site: z.unknown().optional(), html: z.string().max(1_900_000).optional() }).parse(input);
  if (source.kind === "html") {
   if (!source.html?.trim()) throw new ValidationError("Add the template HTML before saving.");
+  if (publishing) {
+   try {
+    acquisitionVariant("", source.html);
+   } catch (error) {
+    throw new ValidationError(error instanceof Error ? error.message : "Invalid Lead Gen metadata.");
+   }
+  }
   return { ...base, kind: "html", html: source.html };
  }
  const site = parseSiteDefinition(source.site);

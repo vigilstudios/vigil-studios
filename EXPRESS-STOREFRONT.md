@@ -2,6 +2,35 @@
 
 # Express Sites — the storefront on this site
 
+## Lead Gen publication contract
+
+Lab publishes a portable HTML shell from the existing Express variant editor. For eligible
+shells, add one comment inside the document body and put bound fallback text between the
+field markers. The fallback remains visible in the Express storefront preview.
+
+```html
+<!-- vigil-acquisition {"vertical":"retail","capabilities":["catalog"],"styles":["outdoor"],"required_fields":["locality"]} -->
+<h1><!-- vigil:business_name -->Example Outfitters<!-- /vigil --></h1>
+<p><!-- vigil:locality -->Example Harbor<!-- /vigil --></p>
+<ul><!-- vigil:services -->Example product categories<!-- /vigil --></ul>
+```
+
+Use the normalized Lead Gen vertical. Capabilities are `inquiry`, `services`, `menu`,
+`booking-preview` and `catalog`. Bind `business_name` and each required field. A catalog,
+menu or services shell also needs `services`, which adds escaped list items inside a list.
+Optional text fields are `category`, `locality` and `description`. For branding use
+`--vigil-primary` and `--vigil-secondary` with CSS fallback colors. Keep prospect-specific
+facts inside bindings and keep unbound editorial text neutral. Use inline CSS, local
+anchors and embedded images. Lab presets for prospect concepts exclude scripts, embeds,
+live forms and external assets. Maximum template HTML size is 64 KiB.
+
+`GET /api/express/acquisition` reads the published Lab projection and returns portable
+shells with `version: 1`, stable slugs, SHA-256 revisions and compatibility requirements.
+Saving a draft leaves the published reference intact. Archiving a variant or publishing
+a revision without the opt-in marker removes it from new matching. Lead Gen checks the
+revision and materializes separate snapshot files. Dynamic personalization of the structured
+Design Engine document format remains pending.
+
 **Written 27 Aug 2026.** The selling side of the Express tier. The templates
 themselves are built in the sibling `vigil-leadgen` repo; this repo is the shop
 window and the checkout entry point.
