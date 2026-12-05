@@ -25,7 +25,7 @@ describe('Lab product content ownership',()=>{
   const section=makeCommerceSection('commerce.catalog-ledger','catalogue');
   const site=siteFromComposition({id:'products',label:'Products',site:{brand:{theme:'neutral'},typography:'neo-grotesk',artDirection:'precision',motion:'restrained',icons:{id:'core',strokeWidth:1.5}},sections:[section]});
   const html=renderToStaticMarkup(<ContentHubControls section={section} site={site} pageId="page-home" onChange={()=>{}}/>);
-  for(const label of ['All products','Featured products','Specific products','Content Hub catalogue','Apply product display'])expect(html).toContain(label);
+  for(const label of ['All products','Featured products','Specific products','Products catalog','Apply product display'])expect(html).toContain(label);
   expect(html).toContain(collectionKey('page-home','catalogue','products'));
  });
 });
