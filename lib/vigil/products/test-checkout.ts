@@ -40,9 +40,9 @@ export function productTestStripe(config: NonNullable<ReturnType<typeof productT
   return new Stripe(config.key, { maxNetworkRetries: 1, timeout: 15_000 });
 }
 
-function stripeRedirect(raw: string | null, host: string) {
+function stripeRedirect(raw: string | null, ...hosts: string[]) {
   const url = raw ? URL.parse(raw) : null;
-  if (url?.protocol !== 'https:' || url.hostname !== host || url.username || url.password) {
+  if (url?.protocol !== 'https:' || !hosts.includes(url.host) || url.username || url.password) {
     throw new ValidationError('Stripe did not return a valid test link.');
   }
   return url.toString();
@@ -83,10 +83,11 @@ export async function productTestOnboarding(admin: DbClient, stripe: Stripe, inp
   const link = await stripe.rawRequest('POST', '/v2/core/account_links', {
     account,
     use_case: { type: 'account_onboarding', account_onboarding: {
-      configurations: ['merchant'], return_url: input.returnUrl, refresh_url: input.returnUrl,
+      return_url: input.returnUrl, refresh_url: input.returnUrl,
     } },
   }, { apiVersion });
-  return stripeRedirect(z.object({ livemode: z.literal(false), url: z.string() }).parse(link).url, 'accounts.stripe.com');
+  return stripeRedirect(z.object({ livemode: z.literal(false), url: z.string() }).parse(link).url,
+    'connect.stripe.com', 'accounts.stripe.com');
 }
 
 export async function startProductTestCheckout(admin: DbClient, stripe: Stripe, input: {

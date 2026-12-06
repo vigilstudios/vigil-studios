@@ -152,8 +152,10 @@ async function rehearseCheckout(admin: ReturnType<typeof createClient<Database>>
       expect(headers.get('idempotency-key')).toContain(input.organization);
       response = { id: account, livemode: false };
     } else if (method === 'POST' && path === '/v2/core/account_links') {
-      expect(JSON.parse(String(init?.body))).toMatchObject({ account, use_case: { type: 'account_onboarding' } });
-      response = { livemode: false, url: 'https://accounts.stripe.com/r/fixture' };
+      expect(JSON.parse(String(init?.body))).toEqual({ account, use_case: { type: 'account_onboarding',
+        account_onboarding: { return_url: origin, refresh_url: origin },
+      } });
+      response = { livemode: false, url: 'https://connect.stripe.com/setup/s/fixture' };
     } else if (method === 'GET' && path === `/v2/core/accounts/${account}`) {
       expect(url.searchParams.get('include[0]')).toBe('configuration.merchant');
       response = { livemode: false, configuration: { merchant: { capabilities: { card_payments: { status: capability } } } } };
@@ -190,7 +192,7 @@ async function rehearseCheckout(admin: ReturnType<typeof createClient<Database>>
     expect(checked(await owner.rpc('save_product_checkout_shipping', { p_website: input.website,
       p_organization: input.organization, p_amount_cents: 795, p_revision: 0 }))).toBe(1);
     const onboarding = { organization: input.organization, name: 'Fixture store', email: 'store@example.test', returnUrl: origin };
-    expect(await productTestOnboarding(admin, stripe, onboarding)).toBe('https://accounts.stripe.com/r/fixture');
+    expect(await productTestOnboarding(admin, stripe, onboarding)).toBe('https://connect.stripe.com/setup/s/fixture');
     await productTestOnboarding(admin, stripe, onboarding);
     expect(requests.filter(request => request === 'POST /v2/core/accounts')).toHaveLength(1);
     const pay = { ...input, successUrl: origin + '/dashboard/products/orders', cancelUrl: origin + '/dashboard/products/checkout' };
