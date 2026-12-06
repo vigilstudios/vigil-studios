@@ -1,180 +1,244 @@
-import {getOrgWebsites} from "@/lib/vigil/queries/dashboard";
-import {getOverviewPalette} from "@/lib/vigil/queries/overview-palette";
-import {getWebsiteIcon} from "@/lib/vigil/queries/website-icon";
-import {isWebsiteLive} from "@/lib/vigil/presenters";
-import {WorkspaceBrandForm} from "@/components/vigil/WorkspaceBrandForm";
-import {getWorkspaceBrand,fallbackBrand} from "@/lib/vigil/brand/service";
-import {createClient} from "@/lib/supabase/server";
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
 import {
-  Card,
-  PageHeader,
-  Table,
-  tdClass,
-  thClass,
-} from "@/components/vigil/ui";
-import { getOrgContext, requireViewer } from "@/lib/vigil/auth/session";
+  Building2,
+  ChevronRight,
+  CircleUserRound,
+  Mail,
+  Palette,
+  ShieldCheck,
+  UserRound,
+  UserRoundPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { AccountNameForm } from "@/components/vigil/AccountSettings";
-import { formatDate, titleCase } from "@/lib/vigil/format";
-import { getOrgInvites, getOrgMembers } from "@/lib/vigil/queries/dashboard";
-import { InviteForm, MemberActions, InviteActions } from "./MembersClient";
-import { ProfileForm } from "./ProfileForm";
 import { PasswordForm } from "@/components/vigil/PasswordForm";
+import { WorkspaceBrandForm } from "@/components/vigil/WorkspaceBrandForm";
+import { PageHeader } from "@/components/vigil/ui";
+import { createClient } from "@/lib/supabase/server";
 import { hasPassword } from "@/lib/vigil/auth/password";
+import { getOrgContext, requireViewer, type OrgContext } from "@/lib/vigil/auth/session";
+import { fallbackBrand, getWorkspaceBrand } from "@/lib/vigil/brand/service";
+import { formatDate, titleCase } from "@/lib/vigil/format";
+import { isWebsiteLive } from "@/lib/vigil/presenters";
+import { getOrgInvites, getOrgMembers, getOrgWebsites } from "@/lib/vigil/queries/dashboard";
+import { getOverviewPalette } from "@/lib/vigil/queries/overview-palette";
+import { getWebsiteIcon } from "@/lib/vigil/queries/website-icon";
+import { InviteActions, InviteForm, MemberActions } from "./MembersClient";
+import { ProfileForm } from "./ProfileForm";
+import styles from "./settings.module.css";
 
 export const metadata: Metadata = { title: "Settings" };
 
-export default async function SettingsPage() {
-  const viewer = await requireViewer("/dashboard/settings");
-  const ctx = await getOrgContext();
-  if (!ctx)
-    return (
-      <div className="mx-auto max-w-3xl space-y-4">
-        <PageHeader
-          title="Account settings"
-          description="Your profile and sign-in preferences."
-        />
-        <Card>
-          <h2 className="font-semibold">Your account</h2>
-          <p className="mt-2 text-sm text-[color:var(--text-secondary)]">
-            {viewer.profile.email}
-          </p>
-          <AccountNameForm name={viewer.profile.full_name} />
-        </Card>
-        <Card>
-          <h2 className="font-semibold">Password</h2>
-          <p className="mt-2 text-xs text-[color:var(--text-secondary)]">
-            {hasPassword(viewer.user)
-              ? "Update your password. Email links remain available as a backup."
-              : "You can add a password, or continue using your email link or connected Google sign-in."}
-          </p>
-          <PasswordForm hasPassword={hasPassword(viewer.user)} />
-        </Card>
-        <p className="text-xs text-[color:var(--text-secondary)]">
-          Your browser can save your sign-in details. Choose “Keep me signed in”
-          when signing in on a trusted device.
-        </p>
-      </div>
-    );
-  const canManage =
-    ctx.role === "owner" || ctx.role === "manager" || ctx.isImpersonating;
-  const client=await createClient();const [brand,sites]=await Promise.all([getWorkspaceBrand(client,ctx.organization.id),getOrgWebsites(ctx.organization.id)]);const liveSite=sites.find(isWebsiteLive);const [accent,logo]=liveSite?await Promise.all([getOverviewPalette(client,ctx.organization.id,liveSite.id),getWebsiteIcon(client,ctx.organization.id,liveSite)]):[null,null];const resetBrand={...fallbackBrand,primary_color:accent??fallbackBrand.primary_color,logo_url:logo};
+const settingsSections = [
+  { id: "business", title: "Business", icon: Building2, href: "/dashboard/settings" },
+  { id: "branding", title: "Branding", icon: Palette, href: "/dashboard/settings?section=branding" },
+  { id: "team", title: "Team", icon: Users, href: "/dashboard/settings?section=team" },
+  { id: "account", title: "Account", icon: CircleUserRound, href: "/dashboard/settings?section=account" },
+] as const;
+
+function SettingsPanel({ id, title, description, icon: Icon, children }: {
+  id: string;
+  title: string;
+  description?: string;
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
+  return (
+    <section className={styles.panel} aria-labelledby={id}>
+      <header className={styles.panelHeader}>
+        <span className={styles.panelIcon}><Icon aria-hidden="true" size={19} /></span>
+        <div>
+          <h2 id={id}>{title}</h2>
+          {description ? <p>{description}</p> : null}
+        </div>
+      </header>
+      <div className={styles.panelBody}>{children}</div>
+    </section>
+  );
+}
+
+function AccountSettings({ email, name, passwordSet }: { email: string; name: string | null; passwordSet: boolean }) {
+  return (
+    <>
+      <SettingsPanel id="account-profile" title="Your profile" icon={UserRound}>
+        <dl className={styles.accountEmail}>
+          <div>
+            <dt><Mail aria-hidden="true" size={15} /> Sign-in email</dt>
+            <dd>{email}</dd>
+          </div>
+        </dl>
+        <AccountNameForm name={name} />
+      </SettingsPanel>
+      <SettingsPanel
+        id="account-security"
+        title="Password"
+        icon={ShieldCheck}
+        description={passwordSet
+          ? "Update your password. One-time email links are still available."
+          : "Set a password for your Vigil account."}
+      >
+        <PasswordForm hasPassword={passwordSet} />
+      </SettingsPanel>
+    </>
+  );
+}
+
+async function BrandingSettings({ ctx, canManage }: { ctx: OrgContext; canManage: boolean }) {
+  const client = await createClient();
+  const [brand, sites] = await Promise.all([
+    getWorkspaceBrand(client, ctx.organization.id),
+    getOrgWebsites(ctx.organization.id),
+  ]);
+  const liveSite = sites.find(isWebsiteLive);
+  const [accent, logo] = liveSite
+    ? await Promise.all([
+      getOverviewPalette(client, ctx.organization.id, liveSite.id),
+      getWebsiteIcon(client, ctx.organization.id, liveSite),
+    ])
+    : [null, null];
+  const resetBrand = { ...fallbackBrand, primary_color: accent ?? fallbackBrand.primary_color, logo_url: logo };
+  const initial = brand ?? resetBrand;
+  return (
+    <SettingsPanel
+      id="workspace-branding"
+      title="Workspace branding"
+      icon={Palette}
+      description="Set shared colors and a logo. Each teammate chooses their own light or dark mode."
+    >
+      <WorkspaceBrandForm
+        key={ctx.organization.id + JSON.stringify(initial)}
+        initial={initial}
+        resetBrand={resetBrand}
+        canManage={canManage}
+      />
+    </SettingsPanel>
+  );
+}
+
+async function TeamSettings({ ctx, canManage }: { ctx: OrgContext; canManage: boolean }) {
   const isOwner = ctx.role === "owner" || ctx.isImpersonating;
   const [members, invites] = await Promise.all([
     getOrgMembers(ctx.organization.id),
     canManage ? getOrgInvites(ctx.organization.id) : Promise.resolve([]),
   ]);
+  return (
+    <>
+      <SettingsPanel id="team-members" title="Team members" icon={Users}>
+        {members.length ? (
+          <ul className={styles.people}>
+            {members.map(member => {
+              const self = member.user_id === ctx.user.id;
+              const name = member.profile?.full_name?.trim();
+              const email = member.profile?.email;
+              return (
+                <li key={member.user_id} className={styles.person}>
+                  <span className={styles.avatar}><UserRound aria-hidden="true" size={16} /></span>
+                  <div className={styles.identity}>
+                    <div className={styles.personName}>{name || email || "Team member"}{self ? <span>You</span> : null}</div>
+                    {name && email ? <p>{email}</p> : null}
+                  </div>
+                  <div className={styles.personMeta}>
+                    <span className={styles.role}>{titleCase(member.role)}</span>
+                    <span>Joined {formatDate(member.created_at)}</span>
+                  </div>
+                  <div className={styles.personAction}>
+                    <MemberActions userId={member.user_id} isSelf={self} canRemove={isOwner} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : <p className={styles.secondaryText}>No team members to display.</p>}
+      </SettingsPanel>
+      {canManage ? (
+        <SettingsPanel id="team-invite" title="Invite a teammate" icon={UserRoundPlus}>
+          <InviteForm canInviteOwner={isOwner} />
+          {invites.length ? (
+            <div className={styles.pending}>
+              <h3>Pending invitations</h3>
+              <ul className={styles.people}>
+                {invites.map(invite => (
+                  <li key={invite.id} className={styles.invite}>
+                    <div className={styles.identity}>
+                      <div className={styles.personName}>{invite.email}</div>
+                      <p>{titleCase(invite.role)} · Expires {formatDate(invite.expires_at)}</p>
+                    </div>
+                    <InviteActions inviteId={invite.id} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </SettingsPanel>
+      ) : null}
+    </>
+  );
+}
+
+export default async function SettingsPage({ searchParams }: {
+  searchParams: Promise<{ section?: string | string[] }>;
+}) {
+  const [viewer, ctx, { section: requested }] = await Promise.all([
+    requireViewer("/dashboard/settings"),
+    getOrgContext(),
+    searchParams,
+  ]);
+
+  if (!ctx) {
+    return (
+      <div className={styles.settings}>
+        <PageHeader title="Account settings" />
+        <div className={styles.accountLayout}>
+          <AccountSettings email={viewer.profile.email} name={viewer.profile.full_name} passwordSet={hasPassword(viewer.user)} />
+        </div>
+      </div>
+    );
+  }
+
+  const selected = settingsSections.find(section => section.id === requested) ?? settingsSections[0];
+  const canManage = ctx.role === "owner" || ctx.role === "manager" || ctx.isImpersonating;
+  let content: ReactNode;
+  switch (selected.id) {
+    case "branding":
+      content = <BrandingSettings ctx={ctx} canManage={canManage} />;
+      break;
+    case "team":
+      content = <TeamSettings ctx={ctx} canManage={canManage} />;
+      break;
+    case "account":
+      content = <AccountSettings email={ctx.profile.email} name={ctx.profile.full_name} passwordSet={hasPassword(ctx.user)} />;
+      break;
+    case "business":
+      content = (
+        <SettingsPanel
+          id="business-profile"
+          title="Business profile"
+          icon={Building2}
+          description="Manage your business name, contact details, and time zone."
+        >
+          <ProfileForm organization={ctx.organization} readOnly={!canManage} />
+        </SettingsPanel>
+      );
+  }
 
   return (
-    <div>
-      <PageHeader
-        title="Settings"
-        description="Your business, workspace branding and team."
-      />
-
-      <Card>
-        <h2 className="text-base font-semibold">Business profile</h2>
-        <ProfileForm organization={ctx.organization} readOnly={!canManage} />
-      </Card>
-
-      <Card className="mt-4"><WorkspaceBrandForm key={ctx.organization.id+JSON.stringify(brand??resetBrand)} initial={brand??resetBrand} resetBrand={resetBrand} canManage={canManage}/></Card>
-
-      <Card className="mt-4">
-        <h2 className="text-base font-semibold">Your sign-in</h2>
-        <p className="mt-1 text-sm text-[color:var(--text-secondary)]">
-          Signed in as{" "}
-          <b className="text-[color:var(--text-primary)]">
-            {ctx.profile.email}
-          </b>
-          .{" "}
-          {hasPassword(ctx.user)
-            ? "You sign in with a password; a one-time email link always works as a backup."
-            : "Set a password so you can sign in without waiting for an email link."}
-        </p>
-        <PasswordForm hasPassword={hasPassword(ctx.user)} />
-      </Card>
-
-      <Card className="mt-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold">Team</h2>
-          <span className="text-xs text-[color:var(--text-secondary)]">
-            Your role: {titleCase(ctx.role)}
-          </span>
-        </div>
-        <div className="mt-4">
-          <Table>
-            <thead>
-              <tr>
-                <th className={thClass}>Person</th>
-                <th className={thClass}>Role</th>
-                <th className={thClass}>Since</th>
-                <th className={thClass}></th>
-              </tr>
-            </thead>
-            <tbody>
-              {members.map((m) => (
-                <tr key={m.user_id}>
-                  <td className={tdClass}>
-                    <div className="font-medium">
-                      {m.profile?.full_name ?? "Not provided"}
-                    </div>
-                    <div className="text-xs text-[color:var(--text-secondary)]">
-                      {m.profile?.email}
-                    </div>
-                  </td>
-                  <td className={tdClass}>{titleCase(m.role)}</td>
-                  <td className={tdClass}>{formatDate(m.created_at)}</td>
-                  <td className={tdClass}>
-                    <MemberActions
-                      userId={m.user_id}
-                      isSelf={m.user_id === ctx.user.id}
-                      canRemove={isOwner}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-
-        {canManage ? (
-          <>
-            <h3 className="mt-6 text-sm font-semibold">Invite someone</h3>
-            <InviteForm canInviteOwner={isOwner} />
-            {invites.length > 0 ? (
-              <div className="mt-4">
-                <h3 className="text-sm font-semibold">Pending invitations</h3>
-                <ul className="mt-2 divide-y divide-[color:var(--border)] text-sm">
-                  {invites.map((i) => (
-                    <li
-                      key={i.id}
-                      className="flex items-center justify-between gap-3 py-2"
-                    >
-                      <div>
-                        <span className="font-medium">{i.email}</span>{" "}
-                        <span className="text-[color:var(--text-secondary)]">
-                          · {titleCase(i.role)} · expires{" "}
-                          {formatDate(i.expires_at)}
-                        </span>
-                      </div>
-                      <InviteActions inviteId={i.id} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </>
-        ) : null}
-      </Card>
-
-      <Card className="mt-4">
-        <h2 className="text-base font-semibold">Your account</h2>
-        <p className="mt-2 text-sm text-[color:var(--text-secondary)]">
-          Signed in as {ctx.profile.email}. Your browser can save your sign-in
-          details. Choose “Keep me signed in” on a trusted device.
-        </p>
-        <AccountNameForm name={ctx.profile.full_name} />
-      </Card>
+    <div className={styles.settings}>
+      <PageHeader title="Settings" description={ctx.organization.name} />
+      <div className={styles.layout}>
+        <nav aria-label="Settings sections" className={styles.navigation}>
+          {settingsSections.map(({ id, title, icon: Icon, href }) => (
+            <Link key={id} href={href} prefetch={false} aria-current={id === selected.id ? "page" : undefined}>
+              <Icon className={styles.navIcon} aria-hidden="true" size={18} />
+              <span>{title}</span>
+              <ChevronRight className={styles.navChevron} aria-hidden="true" size={14} />
+            </Link>
+          ))}
+        </nav>
+        <div className={styles.content}>{content}</div>
+      </div>
     </div>
   );
 }

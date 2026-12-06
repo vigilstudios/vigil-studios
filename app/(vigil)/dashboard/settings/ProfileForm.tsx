@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
+import { Save } from "lucide-react";
 import { updateOrganizationProfile, type ProfileState } from "@/lib/vigil/actions/organization";
 import { FormError, FormSuccess, inputClass, labelClass } from "@/components/vigil/ui";
 import type { Organization } from "@/lib/vigil/types";
+import styles from "./settings.module.css";
 
 const fields: { name: keyof Organization; label: string; type?: string; placeholder?: string }[] = [
   { name: "name", label: "Business name" },
@@ -19,7 +21,7 @@ export function ProfileForm({ organization, readOnly }: { organization: Organiza
   const issues = state && !state.ok ? state.issues ?? {} : {};
 
   return (
-    <form action={action} className="mt-4 grid gap-4 sm:grid-cols-2" noValidate>
+    <form action={action} className={styles.profileForm} noValidate>
       {fields.map((f) => (
         <div key={f.name}>
           <label htmlFor={f.name} className={labelClass}>
@@ -31,17 +33,18 @@ export function ProfileForm({ organization, readOnly }: { organization: Organiza
             type={f.type ?? "text"}
             defaultValue={(organization[f.name] as string | null) ?? ""}
             placeholder={f.placeholder}
-            className={inputClass}
+            className={`${inputClass} min-h-10`}
             disabled={pending || readOnly}
           />
           {issues[f.name] ? <p className="mt-1 text-xs text-[color:var(--status-bad)]">{issues[f.name][0]}</p> : null}
         </div>
       ))}
-      <div className="sm:col-span-2">
+      <div className={styles.formFooter}>
         <FormError message={state && !state.ok ? state.error : null} />
         <FormSuccess message={state?.ok ? "Saved." : null} />
         {!readOnly ? (
-          <button type="submit" className="btn-primary mt-2 text-sm" disabled={pending}>
+          <button type="submit" className="btn-primary min-h-10 gap-2 !px-4 !py-2 text-sm" disabled={pending}>
+            <Save size={15} aria-hidden="true" />
             {pending ? "Saving…" : "Save changes"}
           </button>
         ) : (

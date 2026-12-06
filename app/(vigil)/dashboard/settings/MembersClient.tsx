@@ -2,35 +2,38 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Send } from "lucide-react";
 import { inviteMember, removeMember, revokeInvite, type InviteState } from "@/lib/vigil/actions/organization";
 import { FormError, FormSuccess, inputClass, labelClass } from "@/components/vigil/ui";
+import styles from "./settings.module.css";
 
 export function InviteForm({ canInviteOwner }: { canInviteOwner: boolean }) {
   const [state, action, pending] = useActionState<InviteState, FormData>(inviteMember, null);
   const issues = state && !state.ok ? state.issues ?? {} : {};
   return (
-    <form action={action} className="mt-2 grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end" noValidate>
+    <form action={action} className={styles.inviteForm} noValidate>
       <div>
         <label htmlFor="invite-email" className={labelClass}>
           Email
         </label>
-        <input id="invite-email" name="email" type="email" className={inputClass} placeholder="teammate@yourbusiness.com" required disabled={pending} />
+        <input id="invite-email" name="email" type="email" className={`${inputClass} min-h-10`} placeholder="teammate@yourbusiness.com" required disabled={pending} />
         {issues.email ? <p className="mt-1 text-xs text-[color:var(--status-bad)]">{issues.email[0]}</p> : null}
       </div>
       <div>
         <label htmlFor="invite-role" className={labelClass}>
           Role
         </label>
-        <select id="invite-role" name="role" className={inputClass} defaultValue="member" disabled={pending}>
+        <select id="invite-role" name="role" className={`${inputClass} min-h-10`} defaultValue="member" disabled={pending}>
           <option value="member">Member</option>
           <option value="manager">Manager</option>
           {canInviteOwner ? <option value="owner">Owner</option> : null}
         </select>
       </div>
-      <button type="submit" className="btn-secondary text-sm" disabled={pending}>
+      <button type="submit" className="btn-primary min-h-10 gap-2 whitespace-nowrap !px-4 !py-2 text-sm" disabled={pending}>
+        <Send size={15} aria-hidden="true" />
         {pending ? "Inviting…" : "Send invite"}
       </button>
-      <div className="sm:col-span-3">
+      <div className={styles.formFooter}>
         <FormError message={state && !state.ok ? state.error : null} />
         <FormSuccess message={state?.ok ? "Invitation recorded. They can sign in at /login with that email." : null} />
       </div>

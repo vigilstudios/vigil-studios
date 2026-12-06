@@ -95,9 +95,7 @@ export function WorkspaceBrandForm({ initial, resetBrand, canManage }: {
   });
 
   return (
-    <section className="workspace-brand-form">
-      <h2>Workspace branding</h2>
-      <p>Your team shares these colors. Everyone keeps their own light or dark preference.</p>
+    <div className="workspace-brand-form">
       <form onSubmit={event => { event.preventDefault(); void save(); }}>
         {canManage && (
           <fieldset className="workspace-brand-palettes" disabled={pending}>
@@ -173,6 +171,6 @@ export function WorkspaceBrandForm({ initial, resetBrand, canManage }: {
         ) : <p>An owner or manager can update workspace branding.</p>}
         {message && <p role="status">{message}</p>}
       </form>
-    </section>
+    </div>
   );
 }

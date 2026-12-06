@@ -1,0 +1,346 @@
+.settings {
+  max-width: 1100px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.navigation {
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-surface);
+}
+
+.navigation a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.navigation a:hover {
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+}
+
+.navigation a[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg-surface));
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.navIcon,
+.navChevron {
+  flex: none;
+}
+
+.navChevron {
+  margin-inline-start: auto;
+  opacity: 0;
+}
+
+.navigation a[aria-current="page"] .navChevron {
+  opacity: 1;
+}
+
+.content,
+.accountLayout {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.accountLayout {
+  max-width: 750px;
+}
+
+.panel {
+  --panel-padding: clamp(16px, 3.2cqw, 26px);
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-surface);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: var(--panel-padding);
+  border-bottom: 1px solid var(--border);
+}
+
+.panelIcon,
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, var(--border));
+  border-radius: 10px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface));
+}
+
+.panelHeader h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+}
+
+.panelHeader p {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.panelBody {
+  padding: var(--panel-padding);
+}
+
+.panelBody > form:first-child {
+  margin-top: 0;
+}
+
+.profileForm,
+.inviteForm {
+  display: grid;
+  gap: 18px 16px;
+}
+
+.profileForm {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.inviteForm {
+  grid-template-columns: minmax(0, 1fr) minmax(105px, 150px) auto;
+  align-items: end;
+}
+
+.formFooter {
+  grid-column: 1 / -1;
+}
+
+.profileForm .formFooter {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 2px;
+}
+
+.formFooter:empty {
+  display: none;
+}
+
+.people {
+  display: grid;
+}
+
+.people > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.person,
+.invite {
+  padding-block: 12px;
+  display: grid;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.person {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.people > li:first-child {
+  padding-top: 0;
+}
+
+.people > li:last-child {
+  padding-bottom: 0;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  color: var(--text-secondary);
+  background: var(--bg-surface-soft);
+  border-color: var(--border);
+}
+
+.identity,
+.personMeta {
+  min-width: 0;
+}
+
+.personName {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.personName span {
+  margin-inline-start: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.identity p,
+.personMeta,
+.secondaryText {
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.identity p {
+  margin-top: 2px;
+}
+
+.personMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.role {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.personAction {
+  max-width: 150px;
+  overflow-wrap: anywhere;
+}
+
+.pending {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.pending h3 {
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.invite {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.accountEmail > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 12px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.accountEmail dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.accountEmail dd {
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 780px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .navigation {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .navigation a {
+    justify-content: center;
+    padding-inline: 4px;
+  }
+
+  .navChevron {
+    display: none;
+  }
+}
+
+@container (max-width: 540px) {
+  .navigation a {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 52px;
+    font-size: 11px;
+  }
+
+  .profileForm,
+  .inviteForm {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inviteForm button {
+    justify-self: start;
+  }
+
+  .person {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+
+  .avatar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .personMeta {
+    grid-column: 2;
+  }
+
+  .personAction {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    max-width: 75px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .navigation a {
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+}

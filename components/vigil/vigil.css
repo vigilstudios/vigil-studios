@@ -189,7 +189,6 @@ body:has(.vigil-frame) {
   --workspace-traffic-color: var(--brand-chart-dark, var(--ov-royal));
 }
 .vigil-frame[data-workspace-brand] :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-.workspace-brand-form h2 { font-size:17px; font-weight:600; }
 .workspace-brand-form p { color:var(--text-secondary); margin:8px 0 16px; }
 .workspace-brand-form fieldset { min-width: 0; margin-bottom: 20px; }
 .workspace-brand-form legend { font-weight: 600; margin-bottom: 9px; }
