@@ -19,6 +19,7 @@ export type NavIcon =
   | "insights"
   | "virtue"
   | "settings"
+  | "bug"
   | "customers"
   | "websites"
   | "domains"

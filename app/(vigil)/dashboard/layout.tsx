@@ -352,6 +352,7 @@ export default async function DashboardLayout({
       groups={groups}
       workspaceBrand={workspaceBrand}
       homeHref="/dashboard"
+      footerItem={{ href: "/dashboard/report-a-bug", label: "Report a bug", icon: "bug" }}
       workspace={
         ctx ? (
           <OrgSwitcher

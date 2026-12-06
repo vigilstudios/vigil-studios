@@ -15,6 +15,7 @@ import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import {
   BarChart3,
+  Bug,
   CalendarDays,
   Package,
   Briefcase,
@@ -71,6 +72,7 @@ const icons: Record<NavIcon, React.ComponentType<{ className?: string }>> = {
   insights: BarChart3,
   virtue: VirtueNavIcon,
   settings: Settings,
+  bug: Bug,
   customers: Building2,
   websites: MonitorSmartphone,
   domains: Globe,
@@ -94,6 +96,7 @@ export function AppFrame({
   homeHref,
   workspace,
   account,
+  footerItem,
   workspaceBrand,
   initialCollapsed,
   children,
@@ -104,6 +107,7 @@ export function AppFrame({
   workspace: ReactNode;
   /** Bottom-of-sidebar block: who is signed in, theme, sign-out, cross-links. */
   account: ReactNode;
+  footerItem?: NavItem;
   workspaceBrand?: WorkspaceBrand;
   initialCollapsed: boolean;
   children: ReactNode;
@@ -139,7 +143,8 @@ export function AppFrame({
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
 
-  const active = findActive(groups, pathname);
+  const footerActive = footerItem ? isActive(footerItem, pathname) : false;
+  const active = footerActive ? footerItem : findActive(groups, pathname);
 
   // The drawer is always the full sidebar; only the desktop aside collapses.
   const sidebar = (rail: boolean, surface: "desktop" | "drawer") => (
@@ -238,6 +243,11 @@ export function AppFrame({
           rail ? "p-1.5" : "p-2",
         )}
       >
+        {footerItem && (
+          <nav className="mb-1" aria-label="Help">
+            <NavLink item={footerItem} active={footerActive} collapsed={rail} />
+          </nav>
+        )}
         {account}
       </div>
     </div>

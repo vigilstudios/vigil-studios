@@ -44,6 +44,8 @@ export const RATE_LIMITS = {
   requestOrg: { limit: 30, windowSeconds: HOUR },
   /** Upload batches recorded per organization (each one emails staff). */
   filesOrg: { limit: 40, windowSeconds: HOUR },
+  bugReportUser: { limit: 6, windowSeconds: HOUR },
+  bugReportIp: { limit: 24, windowSeconds: HOUR },
 } as const satisfies Record<string, RateLimitRule>;
 
 /** The caller's network address as the platform reports it. */

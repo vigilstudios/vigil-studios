@@ -3,11 +3,40 @@ import sharp from 'sharp';
 import {BLOG_IMAGE_MAX_BYTES} from './media-contract';
 import {ValidationError} from '../auth/errors';
 export async function boundedImageForm(request:Request){
- const type=request.headers.get('content-type')??'';if(!type.startsWith('multipart/form-data;'))throw new ValidationError('Choose a photo to upload.');
- const cap=BLOG_IMAGE_MAX_BYTES+64*1024;if(Number(request.headers.get('content-length')??0)>cap)throw new ValidationError('Choose an image smaller than 3 MB.');
- if(!request.body)throw new ValidationError('Choose a photo.');const reader=request.body.getReader(),chunks:Uint8Array[]=[];let total=0;
- try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>cap){await reader.cancel();throw new ValidationError('Choose an image smaller than 3 MB.');}chunks.push(value);}}finally{reader.releaseLock();}
- return new Response(Buffer.concat(chunks),{headers:{'content-type':type}}).formData();
+ return boundedMultipartForm(request,BLOG_IMAGE_MAX_BYTES+64*1024,{
+  type:'Choose a photo to upload.',missing:'Choose a photo.',size:'Choose an image smaller than 3 MB.',
+ });
+}
+
+export async function boundedMultipartForm(request: Request, cap: number, errors: {
+ type: string; missing: string; size: string;
+}) {
+ const type = request.headers.get('content-type') ?? '';
+ if (!type.startsWith('multipart/form-data;')) throw new ValidationError(errors.type);
+ if (Number(request.headers.get('content-length') ?? 0) > cap) throw new ValidationError(errors.size);
+ if (!request.body) throw new ValidationError(errors.missing);
+ const reader = request.body.getReader();
+ const chunks: Uint8Array[] = [];
+ let total = 0;
+ try {
+  while (true) {
+   const { done, value } = await reader.read();
+   if (done) break;
+   total += value.byteLength;
+   if (total > cap) {
+    await reader.cancel();
+    throw new ValidationError(errors.size);
+   }
+   chunks.push(value);
+  }
+ } finally {
+  reader.releaseLock();
+ }
+ try {
+  return await new Response(Buffer.concat(chunks), { headers: { 'content-type': type } }).formData();
+ } catch {
+  throw new ValidationError(errors.type);
+ }
 }
 export async function normalizeBlogImage(file:File){
  const types:Record<string,string>={'image/jpeg':'jpeg','image/png':'png','image/webp':'webp'};
