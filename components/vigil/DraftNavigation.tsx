@@ -17,8 +17,13 @@ export function useDraftGuard(guard:DraftGuard){const {register}=useDraftNavigat
 export function DraftNavigationProvider({children}:{children:ReactNode}){
  const router=useRouter(),pathname=usePathname(),guards=useRef(new Set<DraftGuard>()),locationRef=useRef<{url:string;state:unknown}|null>(null),dialog=useRef<HTMLDialogElement>(null);
  const [dirty,setDirty]=useState(false);
- const [destination,setDestination]=useState<{action:()=>void}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const request=useCallback((action:()=>void)=>{if(!guards.current.size){action();return;}setError('');setDestination({action});},[]);
+ const [destination,setDestination]=useState<{action:()=>void;saveOnly:boolean}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const request=useCallback((action:()=>void)=>{
+  const active=[...guards.current];
+  if(!active.length){action();return;}
+  setError('');
+  setDestination({action,saveOnly:active.every(guard=>guard.mode==='save')});
+ },[]);
  const register=useCallback((guard:DraftGuard)=>{guards.current.add(guard);setDirty(true);locationRef.current={url:location.href,state:history.state};return()=>{guards.current.delete(guard);if(!guards.current.size)setDirty(false);};},[]);
  const context=useMemo(()=>({request,register}),[request,register]);
  useEffect(draftChanged,[dirty]);
@@ -49,6 +54,6 @@ export function DraftNavigationProvider({children}:{children:ReactNode}){
    if(!await applyDraftDecision(active,intent)){setError('Your changes could not be saved. Keep editing to check the fields, or try again.');return;}guards.current.clear();setDirty(false);setDestination(null);destination.action();
   }catch(failure){setError(failure instanceof Error?failure.message:'Your changes could not be saved. You are still on this page.');}finally{setBusy(false);}
  }
- const saveOnly = destination && [...guards.current].every(guard=>guard.mode==='save');
+ const saveOnly = destination?.saveOnly;
  return <NavigationContext.Provider value={context}><div className="contents" data-vigil-dirty={dirty||undefined} onClickCapture={captureLink} onSubmitCapture={captureSignout}>{children}</div><dialog ref={dialog} className="draft-leave-dialog" aria-labelledby="draft-leave-title" aria-describedby="draft-leave-description" onCancel={e=>{e.preventDefault();cancel();}}><h2 id="draft-leave-title">Keep your changes?</h2><p id="draft-leave-description">{saveOnly?'Save your changes or leave without saving.':'Save a private draft, publish your current changes, or leave without saving new changes.'}</p>{error&&<p className="draft-leave-error" role="alert">{error}</p>}<div className="draft-leave-actions"><button type="button" className="btn-secondary" disabled={busy} onClick={()=>void decide('draft')}>{saveOnly?'Save and leave':'Save draft and leave'}</button>{!saveOnly&&<button type="button" className="btn-primary" disabled={busy} onClick={()=>void decide('publish')}>Publish and leave</button>}<button type="button" className="btn-secondary" disabled={busy} onClick={()=>void decide('discard')}>Leave without saving</button></div><button type="button" className="draft-keep-editing" disabled={busy} autoFocus onClick={cancel}>{busy?'Saving…':'Keep editing'}</button></dialog></NavigationContext.Provider>;
 }
