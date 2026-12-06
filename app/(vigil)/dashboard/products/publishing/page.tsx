@@ -4,9 +4,10 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { ActionForm } from '@/components/vigil/ActionControls';
 import { DashboardHeading } from '@/components/vigil/DashboardHeading';
+import { ProductsAccessWall } from '@/components/vigil/ProductsAccessWall';
 import { requireOrgContext } from '@/lib/vigil/auth/session';
 import { publishWorkspaceCatalog } from '@/lib/vigil/actions/workspace-publication';
-import { canEditWorkspaceProducts, workspaceProductHref, workspaceProductPhoto, workspaceProducts } from '@/lib/vigil/products/workspace';
+import { canEditWorkspaceProducts, workspaceCatalogAccess, workspaceProductHref, workspaceProductPhoto, workspaceProducts } from '@/lib/vigil/products/workspace';
 import { workspacePublicationLinks, workspacePublishingTargets } from '@/lib/vigil/products/publication';
 import '../products.css';
 
@@ -17,9 +18,11 @@ export default async function WebsitePublishingPage({ searchParams }: {
 }) {
   const [ctx, params, client] = await Promise.all([requireOrgContext('/dashboard/products/publishing'), searchParams, createClient()]);
   const organization = ctx.organization.id;
+  const access = await workspaceCatalogAccess(organization);
+  if (!access.catalog) return <ProductsAccessWall />;
   const targets = await workspacePublishingTargets(client, createAdminClient(), organization);
   const target = params.collection ? targets.find(item => item.collection.id === params.collection) : targets[0];
-  const canPublish = canEditWorkspaceProducts(ctx) && Boolean(target?.site.products.edit);
+  const canPublish = access.edit && canEditWorkspaceProducts(ctx) && Boolean(target?.site.products.edit);
   const [products, links] = target ? await Promise.all([
     workspaceProducts(client, organization), workspacePublicationLinks(client, target.collection.id, organization),
   ]) : [[], []];

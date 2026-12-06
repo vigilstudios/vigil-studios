@@ -83,6 +83,13 @@ export const prospectNavigation: NavGroup[] = [
         disabledReason: "Available after purchase and setup",
       },
       {
+        href: "/dashboard/products",
+        label: "Products",
+        icon: "products",
+        premium: true,
+        locked: true,
+      },
+      {
         href: "/dashboard/insights",
         label: "Insights",
         icon: "insights",

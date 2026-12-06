@@ -33,6 +33,7 @@ import { customerDomainNeedsAttention } from "@/lib/vigil/attention";
 import { getWebsiteIcon } from "@/lib/vigil/queries/website-icon";
 import { reviewRoundDefinition } from "@/lib/vigil/project-reviews";
 import { prospectNavigation } from "@/lib/vigil/auth/prospect-nav";
+import { workspaceCatalogAccess } from "@/lib/vigil/products/workspace";
 
 /**
  * Client dashboard chrome. Requires a signed-in user; pages decide whether
@@ -64,11 +65,12 @@ export default async function DashboardLayout({
       ]);
     const client = await createClient();
     const liveSite = websites.find(isWebsiteLive);
-    const [contentWebsites, iconUrl] = await Promise.all([
+    const [contentWebsites, iconUrl, productsAccess] = await Promise.all([
       contentSites(client, ctx.organization.id),
       liveSite
         ? getWebsiteIcon(client, ctx.organization.id, liveSite)
         : Promise.resolve(null),
+      workspaceCatalogAccess(ctx.organization.id),
     ]);
     const [brand, accent] = await Promise.all([getWorkspaceBrand(client,ctx.organization.id), liveSite ? getOverviewPalette(client,ctx.organization.id,liveSite.id) : Promise.resolve(null)]);
     workspaceBrand = { name: liveSite?.name ?? ctx.organization.name, iconUrl:brand?.logo_url??iconUrl, theme:brand??{...fallbackBrand,primary_color:accent??fallbackBrand.primary_color} };
@@ -306,7 +308,8 @@ export default async function DashboardLayout({
                 },
               ]
             : []),
-          { href: "/dashboard/products", label: "Products", icon: "products" as const },
+          { href: "/dashboard/products", label: "Products", icon: "products" as const, premium: true,
+            locked: !productsAccess.catalog && !ctx.staffRole },
           {
             href: "/dashboard/insights",
             label: "Insights",

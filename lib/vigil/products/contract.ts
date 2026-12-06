@@ -1,5 +1,6 @@
 export type ProductAccess = {
   enabled: boolean;
+  catalog: boolean;
   native: boolean;
   edit: boolean;
   commerce: boolean;
@@ -10,7 +11,7 @@ export type ProductAccess = {
   live: boolean;
 };
 export const noProductAccess: ProductAccess = {
-  enabled: false, native: false, edit: false, commerce: false, inventory: false,
+  enabled: false, catalog: false, native: false, edit: false, commerce: false, inventory: false,
   orders: false, virtue: false, legacy: false, live: false,
 };
 

@@ -242,6 +242,10 @@ body:has(.vigil-frame) {
 html[data-theme="light"] .vigil-frame[data-workspace-brand] {--bg-primary:#f6f6f2;--status-good:#178776;--status-good-fill:#178776;}
 html[data-theme="dark"] .vigil-frame[data-workspace-brand] {--status-good:#60c6ac;--status-good-fill:#60c6ac;}
 .vigil-frame[data-workspace-brand]>aside nav a[aria-current="page"]{background:var(--accent-fill);color:var(--on-accent)}
+.vigil-frame[data-workspace-brand] > aside nav a[aria-current="page"] :is(svg, .vigil-nav-label) {
+  color: inherit;
+  opacity: 1;
+}
 
 .workspace-brand-preview strong{display:flex;align-items:center;gap:10px}.workspace-brand-preview strong img{object-fit:contain;max-width:40px;max-height:40px}.workspace-brand-preview small{text-transform:capitalize;color:inherit;opacity:.7}
 /* Shared by Products and branding even when Lead Hub CSS has not loaded. */

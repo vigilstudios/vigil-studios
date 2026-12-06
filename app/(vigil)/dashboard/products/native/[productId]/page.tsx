@@ -3,17 +3,20 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { DashboardHeading } from '@/components/vigil/DashboardHeading';
+import { ProductsAccessWall } from '@/components/vigil/ProductsAccessWall';
 import { WorkspaceProductEditor, type WorkspaceProductInput } from '@/components/vigil/WorkspaceProductEditor';
 import { createClient } from '@/lib/supabase/server';
 import { requireOrgContext } from '@/lib/vigil/auth/session';
-import { canEditWorkspaceProducts, workspaceProduct, workspaceProductHref, workspaceProductPhoto } from '@/lib/vigil/products/workspace';
+import { canEditWorkspaceProducts, workspaceCatalogAccess, workspaceProduct, workspaceProductHref, workspaceProductPhoto } from '@/lib/vigil/products/workspace';
 import '../../products.css';
 import '@/components/vigil/lead-hub.css';
 
 export default async function WorkspaceProductPage({ params }: { params: Promise<{ productId: string }> }) {
   const ctx = await requireOrgContext('/dashboard/products/native');
   const { productId } = await params;
-  const canWrite = canEditWorkspaceProducts(ctx);
+  const access = await workspaceCatalogAccess(ctx.organization.id);
+  if (!access.catalog) return <ProductsAccessWall />;
+  const canWrite = access.edit && canEditWorkspaceProducts(ctx);
   let product: WorkspaceProductInput;
   if (productId === 'new') {
     if (!canWrite) notFound();

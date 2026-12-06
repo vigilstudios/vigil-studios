@@ -153,6 +153,46 @@ export type Database = {
           },
         ]
       }
+      product_checkout_shipping: {
+        Row: {
+          website_id: string
+          organization_id: string
+          amount_cents: number
+          revision: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          website_id: string
+          organization_id: string
+          amount_cents: number
+          revision?: number
+          updated_at?: string
+        }
+        Update: {
+          website_id?: string
+          organization_id?: string
+          amount_cents?: number
+          revision?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_checkout_shipping_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_checkout_shipping_website_id_fkey"
+            columns: ["website_id"]
+            isOneToOne: true
+            referencedRelation: "websites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       workspace_product_publications: {
         Row: {
           collection_id: string
@@ -4793,6 +4833,15 @@ export type Database = {
         }
         Returns: number
       }
+      save_product_checkout_shipping: {
+        Args: {
+          p_amount_cents: number
+          p_organization: string
+          p_revision: number
+          p_website: string
+        }
+        Returns: number
+      }
       save_workspace_product: {
         Args: {
           p_actor: string
@@ -4810,6 +4859,10 @@ export type Database = {
         Returns: number
       }
       website_product_access: { Args: { p_website: string }; Returns: Json }
+      workspace_product_access: {
+        Args: { p_organization: string }
+        Returns: Json
+      }
       list_customer_accounts: {
         Args: { p_filter?: string; p_page?: number; p_search?: string }
         Returns: Json
@@ -6955,6 +7008,10 @@ export type Database = {
         Returns: undefined
       }
       website_blog_enabled: { Args: { p_website: string }; Returns: boolean }
+      workspace_product_access: {
+        Args: { p_organization: string }
+        Returns: Json
+      }
       website_features: {
         Args: { p_website: string }
         Returns: {

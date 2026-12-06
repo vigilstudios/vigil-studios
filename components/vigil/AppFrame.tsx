@@ -413,7 +413,7 @@ export function NavLink({
       ) : (
         <span
           className={clsx(
-            "min-w-0 flex-1 truncate",
+            "vigil-nav-label min-w-0 flex-1 truncate",
             item.locked && "text-[color:var(--text-secondary)] opacity-60",
           )}
         >

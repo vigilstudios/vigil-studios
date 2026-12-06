@@ -6,7 +6,7 @@ import { ForbiddenError, NotFoundError, ValidationError, VigilError, isVigilErro
 import { isSameOriginRequest } from '@/lib/vigil/auth/origin';
 import { requireOrgContextOrThrow } from '@/lib/vigil/auth/session';
 import { boundedImageForm, normalizeBlogImage } from '@/lib/vigil/blog/image-upload';
-import { canEditWorkspaceProducts, workspaceProduct, workspaceProductPhotos } from '@/lib/vigil/products/workspace';
+import { canEditWorkspaceProducts, workspaceCatalogAccess, workspaceProduct, workspaceProductPhotos } from '@/lib/vigil/products/workspace';
 import { enforceRateLimit, limitKey, RATE_LIMITS } from '@/lib/vigil/rate-limit';
 
 export const runtime = 'nodejs';
@@ -27,7 +27,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
   try {
     if (!request.headers.get('origin') || !isSameOriginRequest(request)) throw new ForbiddenError();
     const ctx = await requireOrgContextOrThrow();
-    if (!canEditWorkspaceProducts(ctx)) throw new ForbiddenError();
+    if (!canEditWorkspaceProducts(ctx) || !(await workspaceCatalogAccess(ctx.organization.id)).edit) throw new ForbiddenError();
     const id = z.uuid().safeParse((await params).productId);
     if (!id.success) throw new NotFoundError();
 

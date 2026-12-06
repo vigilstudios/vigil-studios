@@ -1,43 +1,42 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookingLayoutPreview } from "./BookingLayoutPreview";
-import { Crown, Lock, Image as ImageIcon, Plus, Search } from "lucide-react";
+import { Crown, Lock, Image as ImageIcon, Package, Plus, Search } from "lucide-react";
 import "./premium.css";
 export type PremiumPreviewKind =
-  "content" | "requests" | "insights" | "virtue" | "bookings";
+  "content" | "requests" | "insights" | "virtue" | "bookings" | "products";
+
+const previewCopy = {
+  content: { title: "Your content, in one place", action: "Add entry", search: "Find your stories, photos and work",
+    tabs: ["Gallery", "Blog", "Portfolio", "Testimonials"] },
+  requests: { title: "Website updates", action: "New request", search: "Find a request",
+    tabs: ["All requests", "In progress", "Delivered"] },
+  products: { title: "Product catalog", action: "Add product", search: "Search products",
+    tabs: ["Vigil catalog", "Website publishing"] },
+  insights: { title: "Website insights", action: "Get started", search: "Explore your workspace",
+    tabs: ["Overview", "Activity", "Settings"] },
+  virtue: { title: "Your business assistant", action: "Get started", search: "Explore your workspace",
+    tabs: ["Overview", "Activity", "Settings"] },
+};
 
 /** The preview is illustration-only. Locked pages never fetch customer records to populate it. */
 export function PremiumPreview({ kind }: { kind: PremiumPreviewKind }) {
   if (kind === "bookings") return <BookingLayoutPreview />;
-  const content = kind === "content",
-    requests = kind === "requests";
+  const copy = previewCopy[kind];
   return (
     <div className="premium-preview-layout">
       <div className="premium-preview-heading">
         <div>
           <p className="premium-preview-kicker">Workspace preview</p>
-          <h2>
-            {content
-              ? "Your content, in one place"
-              : requests
-                ? "Website updates"
-                : kind === "insights"
-                  ? "Website insights"
-                  : "Your business assistant"}
-          </h2>
+          <h2>{copy.title}</h2>
         </div>
         <span className="premium-preview-primary">
           <Plus size={14} />
-          {content ? "Add entry" : requests ? "New request" : "Get started"}
+          {copy.action}
         </span>
       </div>
       <div className="premium-preview-tabs">
-        {(content
-          ? ["Gallery", "Blog", "Portfolio", "Testimonials"]
-          : requests
-            ? ["All requests", "In progress", "Delivered"]
-            : ["Overview", "Activity", "Settings"]
-        ).map((tab, i) => (
+        {copy.tabs.map((tab, i) => (
           <span key={tab} data-active={i === 0}>
             {tab}
           </span>
@@ -45,15 +44,19 @@ export function PremiumPreview({ kind }: { kind: PremiumPreviewKind }) {
       </div>
       <div className="premium-preview-search">
         <Search size={15} />
-        <span>
-          {content
-            ? "Find your stories, photos and work"
-            : requests
-              ? "Find a request"
-              : "Explore your workspace"}
-        </span>
+        <span>{copy.search}</span>
       </div>
-      {content ? (
+      {kind === "products" ? (
+        <div className="premium-preview-grid">
+          {["Ceramic vessel", "Canvas tote", "Linen napkins", "Oak tray", "Glass tumbler", "Serving bowl"].map((title, i) => (
+            <article key={title}>
+              <div className={`premium-preview-art premium-preview-art-${i % 3}`}><Package size={25} /></div>
+              <h3>{title}</h3>
+              <div className="premium-preview-lines"><i /><i /></div>
+            </article>
+          ))}
+        </div>
+      ) : kind === "content" ? (
         <div className="premium-preview-grid">
           {[
             "Your latest story",
@@ -78,7 +81,7 @@ export function PremiumPreview({ kind }: { kind: PremiumPreviewKind }) {
             </article>
           ))}
         </div>
-      ) : requests ? (
+      ) : kind === "requests" ? (
         <div className="premium-preview-requests">
           <section>
             <h3>New request</h3>

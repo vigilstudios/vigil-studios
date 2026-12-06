@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { cache } from 'react';
+import { createClient } from '@/lib/supabase/server';
 import type { OrgContext } from '@/lib/vigil/auth/session';
 import type { DbClient } from '@/lib/vigil/types';
 import type { Database } from '@/types/database.types';
@@ -7,6 +9,14 @@ import type { Database } from '@/types/database.types';
 export const workspaceProductPhotos = 'workspace-product-photos';
 export const workspaceProductHref = (id?: string) => `/dashboard/products/native${id ? `/${id}` : ''}`;
 export const workspaceProductPhoto = (id: string) => `/api/products/catalog/${id}/photo`;
+
+export const workspaceCatalogAccess = cache(async (organization: string) => {
+  const client = await createClient();
+  const { data, error } = await client.rpc('workspace_product_access', { p_organization: organization });
+  if (error && error.code !== 'PGRST202') throw error;
+  const access = data as { catalog?: boolean; edit?: boolean } | null;
+  return { catalog: access?.catalog === true, edit: access?.edit === true };
+});
 
 export function canEditWorkspaceProducts(ctx: OrgContext) {
   return !ctx.isImpersonating && ctx.organization.status === 'active' && ['owner', 'manager'].includes(ctx.role);
