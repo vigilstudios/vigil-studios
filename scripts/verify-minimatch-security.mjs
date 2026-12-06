@@ -6,7 +6,8 @@ const require = createRequire(import.meta.url);
 const match = require("minimatch");
 test("all lint consumers resolve the patched matching engine through compatible exports", () => {
   assert.equal(require("minimatch/package.json").name, "@vigil/eslint-minimatch");
-  assert.equal(require("@vigil/minimatch-engine/package.json").version, "11.0.3");
+  const adapterRequire = createRequire(require.resolve("minimatch"));
+  assert.equal(adapterRequire("@vigil/minimatch-engine/package.json").version, "11.0.10");
   for (const consumer of ["eslint", "@eslint/config-array", "@eslint/eslintrc", "eslint-plugin-import", "eslint-plugin-react", "eslint-plugin-jsx-a11y", "@typescript-eslint/typescript-estree"]) {
     const local = createRequire(require.resolve(consumer));
     assert.equal(local("minimatch"), match, consumer);

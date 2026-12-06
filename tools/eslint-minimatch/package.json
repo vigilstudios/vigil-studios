@@ -1,9 +1,9 @@
 {
   "name": "@vigil/eslint-minimatch",
-  "version": "11.0.3-vigil.1",
+  "version": "11.0.10-vigil.1",
   "private": true,
   "main": "index.cjs",
   "dependencies": {
-    "@vigil/minimatch-engine": "npm:minimatch@11.0.3"
+    "@vigil/minimatch-engine": "npm:minimatch@11.0.10"
   }
 }
