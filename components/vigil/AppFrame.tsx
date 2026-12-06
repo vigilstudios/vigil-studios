@@ -363,12 +363,18 @@ export function NavLink({
   collapsed: boolean;
 }) {
   const Icon = icons[item.icon] ?? Briefcase;
+  const accentSelection = active && !item.disabled && !item.premium;
   const classes = clsx(
     "group relative flex h-10 items-center rounded-md text-[13px] font-medium transition-colors md:h-9",
     collapsed ? "justify-center px-0" : "gap-2.5 px-2",
-    active && !item.disabled
+    accentSelection
       ? "bg-[color-mix(in_srgb,var(--accent-fill,var(--accent))_14%,transparent)] text-[color:var(--accent)]"
-      : "text-[color:var(--text-secondary)]",
+      : [
+          active && !item.disabled && "bg-[color:var(--bg-surface-soft)]",
+          item.premium && !item.locked && !item.disabled
+            ? "text-[color:var(--text-primary)]"
+            : "text-[color:var(--text-secondary)]",
+        ],
     !item.disabled &&
       "hover:bg-[color:var(--bg-surface-soft)] hover:text-[color:var(--text-primary)]",
   );
@@ -376,8 +382,8 @@ export function NavLink({
     <Lock
       className={
         collapsed
-          ? "absolute right-0.5 bottom-0.5 h-2.5 w-2.5 text-[color:var(--accent)]"
-          : "h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
+          ? "absolute right-0.5 bottom-0.5 h-2.5 w-2.5 text-[color:var(--text-secondary)]"
+          : "h-3.5 w-3.5 shrink-0 text-[color:var(--text-secondary)]"
       }
       aria-label="Available when your website is live"
     />
@@ -399,14 +405,14 @@ export function NavLink({
       }
       aria-label={item.disabledReason ?? "Coming soon"}
     />
-  ) : item.premium || item.locked ? (
+  ) : item.locked ? (
     <Crown
       className={
         collapsed
           ? "absolute right-0.5 bottom-0.5 h-2.5 w-2.5 text-[color:var(--accent)]"
           : "h-3.5 w-3.5 shrink-0 text-[color:var(--accent)]"
       }
-      aria-label={item.locked ? "Upgrade to access" : "Premium feature"}
+      aria-label="Upgrade to access"
     />
   ) : null;
   const children = (
@@ -461,6 +467,7 @@ export function NavLink({
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
+      data-nav-premium={item.premium || undefined}
       title={collapsed ? item.label : undefined}
       className={classes}
     >

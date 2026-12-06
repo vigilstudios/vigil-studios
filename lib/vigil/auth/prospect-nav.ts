@@ -23,8 +23,6 @@ export const prospectNavigation: NavGroup[] = [
         icon: "blog",
         premium: true,
         locked: true,
-        disabled: true,
-        disabledReason: "Available after purchase and setup",
       },
       {
         href: "/dashboard/files",
@@ -40,8 +38,6 @@ export const prospectNavigation: NavGroup[] = [
         icon: "requests",
         premium: true,
         locked: true,
-        disabled: true,
-        disabledReason: "Available after purchase and setup",
       },
       {
         href: "/dashboard/domain",

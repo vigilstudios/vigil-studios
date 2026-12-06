@@ -1,7 +1,7 @@
 import {ensureOnboardingCatalog} from '@/lib/vigil/content/onboarding-catalog';
 import {featuredPolicy} from '@/lib/vigil/content/featured';
 import {notFound,redirect} from 'next/navigation';
-import {requireOrgContext} from '@/lib/vigil/auth/session';
+import {getOrgContext,requireViewer} from '@/lib/vigil/auth/session';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {contentSites,contentCollections} from '@/lib/vigil/content/service';
@@ -12,7 +12,11 @@ import {ContentHub} from '@/components/vigil/ContentHub';
 import './content.css';
 export default async function ContentDashboard({searchParams}:{searchParams:Promise<{website?:string;module?:string;collection?:string;product?:string}>}){
  const requested=await searchParams;if(requested.module==='products')redirect(`/dashboard/products${requested.collection?`/${encodeURIComponent(requested.collection)}${requested.product?`/${encodeURIComponent(requested.product)}`:''}`:requested.website?`?website=${encodeURIComponent(requested.website)}`:''}`);
- const ctx=await requireOrgContext('/dashboard/content'),client=await createClient(),sites=await contentSites(client,ctx.organization.id),{website}=await searchParams,site=sites.find(s=>s.id===website)??sites[0];
+ await requireViewer('/dashboard/content');
+ const ctx=await getOrgContext();
+ if(!ctx)return <ContentHub sites={[]} selected="" canWrite={false} previews={{}} collections={[]} blog={null}/>;
+ const client=await createClient(),sites=await contentSites(client,ctx.organization.id),{website}=requested;
+ const site=sites.find(s=>s.id===website)??sites.find(s=>s.access)??sites.find(s=>s.eligible)??sites[0];
  if(website&&!sites.some(s=>s.id===website))notFound();
  const admin=createAdminClient();
  const canWrite=Boolean(ctx.staffRole)||['owner','manager'].includes(ctx.role);

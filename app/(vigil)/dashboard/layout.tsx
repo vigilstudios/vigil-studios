@@ -256,7 +256,7 @@ export default async function DashboardLayout({
             label: "Content Hub",
             icon: "blog",
             premium: true,
-            locked: !contentAccess,
+            locked: !contentAccess && !contentLaunchLocked,
             launchLocked: contentLaunchLocked,
           },
           { href: "/dashboard/files", label: "Files", icon: "files" },

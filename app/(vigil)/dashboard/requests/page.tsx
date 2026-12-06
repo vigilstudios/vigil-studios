@@ -1,10 +1,11 @@
 import {DashboardHeading} from "@/components/vigil/DashboardHeading";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AttachmentList } from "@/components/vigil/AttachmentList";
 import { GatedFeature } from "@/components/vigil/GatedFeature";
 import { EmptyState, StatusPill } from "@/components/vigil/ui";
 import { Panel } from "@/components/vigil/widgets";
-import { requireOrgContext } from "@/lib/vigil/auth/session";
+import { getOrgContext, requireViewer } from "@/lib/vigil/auth/session";
 import { FEATURES, resolveEntitlements } from "@/lib/vigil/entitlements";
 import { formatDate, titleCase } from "@/lib/vigil/format";
 import {
@@ -39,16 +40,18 @@ export default async function RequestsPage({
 }: {
   searchParams: Promise<{ booking?: string }>;
 }) {
-  const ctx = await requireOrgContext("/dashboard/requests");
-  const ent = await resolveEntitlements(ctx.organization.id);
+  await requireViewer("/dashboard/requests");
+  const ctx = await getOrgContext();
+  const ent = ctx ? await resolveEntitlements(ctx.organization.id) : null;
 
-  if (!ent.enabled(FEATURES.requests)) {
+  if (!ctx || !ent?.enabled(FEATURES.requests)) {
     return (
       <GatedFeature
         title="Requests"
         description="Care and higher plans include website updates and content changes: you tell Vigil what to change, and it gets done."
         planHint="Included with Care and higher"
         previewKind="requests"
+        action={ctx ? undefined : <Link href="/find-your-fit" className="btn-primary premium-upgrade">Explore website packages</Link>}
       />
     );
   }

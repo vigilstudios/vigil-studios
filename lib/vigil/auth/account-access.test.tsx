@@ -96,18 +96,22 @@ describe("account access boundaries", () => {
       sessionCookieOptions({ path: "/", maxAge: 0 }, "browser").maxAge,
     ).toBe(0);
   });
-  it("lets prospects reach the Products paywall while Bookings stays disabled", () => {
+  it("lets prospects reach the Content Hub, Requests, and Products paywalls", () => {
     const items = prospectNavigation.flatMap((g) => g.items);
     expect(items.filter((i) => !i.disabled).map((i) => i.href)).toEqual([
       "/dashboard",
+      "/dashboard/content",
+      "/dashboard/requests",
       "/dashboard/products",
       "/dashboard/purchases",
       "/dashboard/settings",
     ]);
-    expect(items.find((i) => i.label === "Products")).toMatchObject({
-      premium: true,
-      locked: true,
-    });
+    for (const label of ["Content Hub", "Requests", "Products"]) {
+      expect(items.find((i) => i.label === label)).toMatchObject({
+        premium: true,
+        locked: true,
+      });
+    }
     expect(items.find((i) => i.label === "Bookings")).toMatchObject({
       premium: true,
       disabled: true,
