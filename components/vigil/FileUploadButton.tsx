@@ -5,6 +5,7 @@ import { clsx } from "clsx";
 
 type FileUploadButtonProps = {
   ariaLabel: string;
+  describedBy?: string;
   accept: string;
   children: ReactNode;
   className?: string;
@@ -20,7 +21,7 @@ type FileUploadButtonProps = {
  * Native file inputs must not be visually hidden elsewhere in the document.
  * Some browsers scroll a focused, off-screen input beyond the page bounds.
  */
-export function FileUploadButton({ ariaLabel, accept, children, className, disabled = false, id, multiple = false, onFiles }: FileUploadButtonProps) {
+export function FileUploadButton({ ariaLabel, describedBy, accept, children, className, disabled = false, id, multiple = false, onFiles }: FileUploadButtonProps) {
   return (
     <label
       aria-disabled={disabled}
@@ -34,6 +35,7 @@ export function FileUploadButton({ ariaLabel, accept, children, className, disab
       <input
         id={id}
         aria-label={ariaLabel}
+        aria-describedby={describedBy}
         type="file"
         accept={accept}
         multiple={multiple}

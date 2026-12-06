@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { ImagePlus, Send, X } from "lucide-react";
+import { FileUploadButton } from "@/components/vigil/FileUploadButton";
 import { FormError, FormSuccess, inputClass, labelClass } from "@/components/vigil/ui";
 import { BUG_REPORT_MESSAGE_LIMIT, BUG_REPORT_SCREENSHOT_HINT, BUG_REPORT_SCREENSHOT_TYPES, checkBugReportScreenshots } from "@/lib/vigil/bug-report";
 
@@ -59,18 +60,17 @@ export function BugReportForm() {
         placeholder="Tell us what you were doing and what happened." />
 
       <div className="mt-5">
-        <label className="btn-secondary inline-flex min-h-10 gap-2 !px-3 !py-2 text-sm focus-within:ring-2 focus-within:ring-[color:var(--accent)]">
+        <FileUploadButton ariaLabel="Add screenshots" describedBy="bug-report-screenshot-hint"
+          className="btn-secondary min-h-10 gap-2 !px-3 !py-2 text-sm focus-within:ring-2 focus-within:ring-[color:var(--accent)]"
+          multiple accept={BUG_REPORT_SCREENSHOT_TYPES.join(",")} disabled={pending} onFiles={(selected) => {
+            const next = [...files, ...selected];
+            const issue = checkBugReportScreenshots(next);
+            if (issue) return setProblem(issue);
+            edit();
+            setFiles(next);
+          }}>
           <ImagePlus size={16} aria-hidden="true" /> Add screenshots
-          <input type="file" className="sr-only" multiple accept={BUG_REPORT_SCREENSHOT_TYPES.join(",")}
-            disabled={pending} aria-describedby="bug-report-screenshot-hint" onChange={(event) => {
-              const next = [...files, ...Array.from(event.currentTarget.files ?? [])];
-              event.currentTarget.value = "";
-              const issue = checkBugReportScreenshots(next);
-              if (issue) return setProblem(issue);
-              edit();
-              setFiles(next);
-            }} />
-        </label>
+        </FileUploadButton>
         <p id="bug-report-screenshot-hint" className="mt-2 text-xs text-[color:var(--text-secondary)]">{BUG_REPORT_SCREENSHOT_HINT}</p>
         {files.length > 0 && (
           <ul className="mt-3 grid gap-1.5" aria-label="Attached screenshots">
