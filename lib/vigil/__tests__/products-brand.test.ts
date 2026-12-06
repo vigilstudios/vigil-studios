@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {brandSchema,brandVariables,readableAccent,contrast,brandContrastSurfaces} from '../brand/theme';
+import {brandPalettes,brandSchema,brandVariables,readableAccent,contrast,brandContrastSurfaces} from '../brand/theme';
 import {readLeadFilters,leadHubHref,leadBackHref,leadPeriodStart} from '../leads/presentation';
 import {contactSubmissionSchema} from '../contact/contract';
 describe('workspace accent readability',()=>{
@@ -14,6 +14,20 @@ describe('workspace accent readability',()=>{
    }
   }
   expect(()=>brandVariables({primary_color:'#ffffff',secondary_color:'#',logo_url:null})).not.toThrow();
+ });
+ it('gives presets and custom colors distinct, readable hover fills in both modes', () => {
+  const custom = ['#000000', '#ffffff', '#ffff00', '#000033', '#ff00ff', '#ff0000'].map(primary_color => ({
+   primary_color, secondary_color: null,
+  }));
+  for (const { primary_color, secondary_color } of [...brandPalettes, ...custom]) {
+   const theme = brandSchema.parse({ primary_color, secondary_color, logo_url: null });
+   const variables = brandVariables(theme) as Record<string, string>;
+   for (const mode of ['light', 'dark'] as const) {
+    const hover = variables[`--brand-${mode}-hover`];
+    expect(hover).not.toBe(variables[`--brand-${mode}`]);
+    expect(contrast(hover, mode === 'light' ? '#ffffff' : '#151718')).toBeGreaterThanOrEqual(4.5);
+   }
+  }
  });
  it('rejects script and credential-bearing logos',()=>{for(const logo_url of ['javascript:alert(1)','https://user:password@example.com/logo.png'])expect(brandSchema.safeParse({primary_color:'#6550d5',secondary_color:null,logo_url}).success).toBe(false);});
 });

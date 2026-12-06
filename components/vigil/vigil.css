@@ -172,28 +172,79 @@ body:has(.vigil-frame) {
   }
 }
 
-/* Workspace colors are deliberately scoped to this shell, never the member theme. */
-.vigil-frame[data-workspace-brand] { --accent:var(--brand-light); --accent-fill:var(--brand-light); --on-accent:#fff; --focus-ring:var(--brand-light); --workspace-traffic-color:var(--brand-chart-light,var(--ov-royal)); }
-[data-theme="dark"] .vigil-frame[data-workspace-brand] { --accent:var(--brand-dark); --accent-fill:var(--brand-dark); --on-accent:#151718; --focus-ring:var(--brand-dark); --workspace-traffic-color:var(--brand-chart-dark,var(--ov-royal)); }
+/* Workspace colors follow each member's light or dark display preference. */
+.vigil-frame[data-workspace-brand] {
+  --accent: var(--brand-light);
+  --accent-hover: var(--brand-light-hover);
+  --accent-fill: var(--accent);
+  --accent-fill-hover: var(--accent-hover);
+  --on-accent: #fff;
+  --focus-ring: var(--accent);
+  --workspace-traffic-color: var(--brand-chart-light, var(--ov-royal));
+}
+[data-theme="dark"] .vigil-frame[data-workspace-brand] {
+  --accent: var(--brand-dark);
+  --accent-hover: var(--brand-dark-hover);
+  --on-accent: #151718;
+  --workspace-traffic-color: var(--brand-chart-dark, var(--ov-royal));
+}
 .vigil-frame[data-workspace-brand] :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .workspace-brand-form h2 { font-size:17px; font-weight:600; }
 .workspace-brand-form p { color:var(--text-secondary); margin:8px 0 16px; }
-.workspace-brand-form fieldset { display:grid; grid-template-columns:1fr 1fr 2fr; gap:16px; }
+.workspace-brand-form fieldset { min-width: 0; margin-bottom: 20px; }
+.workspace-brand-form legend { font-weight: 600; margin-bottom: 9px; }
+.workspace-brand-palette-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; max-width: 880px; }
+.workspace-brand-palette-grid button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: left;
+}
+.workspace-brand-palette-grid button:enabled:hover { background: var(--bg-surface-soft); }
+.workspace-brand-palette-grid button[aria-pressed="true"] { border-color: var(--accent); }
+.workspace-brand-palette-grid button svg { margin-inline-start: auto; color: var(--accent); flex-shrink: 0; }
+.workspace-brand-palette-swatches { display: flex; gap: 3px; flex-shrink: 0; }
+.workspace-brand-palette-swatches i { width: 12px; height: 18px; border-radius: 3px; }
+.workspace-brand-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 16px; }
+.workspace-brand-color-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; }
 .workspace-brand-form label { display:grid; gap:8px; }
-.workspace-brand-form input { min-width:0; border:1px solid var(--border); border-radius:8px; padding:8px; background:var(--bg-surface); }
+.workspace-brand-form input { width:100%; min-width:0; min-height:40px; border:1px solid var(--border); border-radius:8px; padding:8px; background:var(--bg-surface); }
+.workspace-brand-form input[type="color"] { width: 42px; height: 40px; padding: 5px; cursor: pointer; }
+.workspace-brand-form fieldset:disabled { opacity: .7; }
 .workspace-brand-previews { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0; }
-.workspace-brand-preview { padding:20px; border:1px solid #ddd; border-radius:12px; display:grid; gap:15px; background:#fff; color:#252726; }
-.workspace-brand-preview button { padding:10px; border-radius:7px; background:var(--brand-light); color:white; }
-.workspace-brand-preview[data-mode="dark"] {background:#181a1b;color:#eee;border-color:#444;}
-.workspace-brand-preview[data-mode="dark"] button {background:var(--brand-dark);color:#181a1b;}
-.workspace-brand-preview span {font-size:11px;}
+.workspace-brand-preview {
+  --preview-accent: var(--brand-light);
+  --preview-hover: var(--brand-light-hover);
+  --preview-secondary: var(--brand-chart-light, var(--preview-accent));
+  --preview-on-accent: #fff;
+  padding:20px; border:1px solid #ddd; border-radius:12px;
+  display:grid; gap:15px; background:#fff; color:#252726;
+}
+.workspace-brand-preview[data-mode="dark"] {
+  --preview-accent: var(--brand-dark);
+  --preview-hover: var(--brand-dark-hover);
+  --preview-secondary: var(--brand-chart-dark, var(--preview-accent));
+  --preview-on-accent: #151718;
+  background:#181a1b; color:#eee; border-color:#444;
+}
+.workspace-brand-preview-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.workspace-brand-preview button { padding: 8px 12px; border-radius: 7px; background: var(--preview-accent); color: var(--preview-on-accent); }
+.workspace-brand-preview button:is(:hover, :focus-visible) { background: var(--preview-hover); }
+.workspace-brand-preview span { font-size: 11px; border-radius: 6px; padding: 5px 8px; color: var(--preview-secondary); border: 1px solid var(--preview-secondary); }
 .workspace-brand-actions {display:flex;gap:12px;flex-wrap:wrap;}
-@media(max-width:640px){.workspace-brand-form fieldset {grid-template-columns:1fr}.workspace-brand-previews {grid-template-columns:1fr}}
+.workspace-brand-actions .btn-primary { min-height:40px; padding:9px 14px; font-size:12px; }
+.workspace-brand-actions .btn-primary:disabled { opacity:.5; cursor:default; }
+@media(max-width:700px){.workspace-brand-fields-grid,.workspace-brand-previews {grid-template-columns:1fr}}
 html[data-theme="light"] .vigil-frame[data-workspace-brand] {--bg-primary:#f6f6f2;--status-good:#178776;--status-good-fill:#178776;}
 html[data-theme="dark"] .vigil-frame[data-workspace-brand] {--status-good:#60c6ac;--status-good-fill:#60c6ac;}
 .vigil-frame[data-workspace-brand]>aside nav a[aria-current="page"]{background:var(--accent-fill);color:var(--on-accent)}
 
-.workspace-brand-preview strong{display:flex;align-items:center;gap:10px}.workspace-brand-preview strong img{object-fit:contain;max-width:40px;max-height:40px}.workspace-brand-preview small{text-transform:capitalize;color:inherit;opacity:.7}.workspace-brand-form input[type=color]{width:100%;height:40px;padding:5px}.workspace-brand-form fieldset:disabled{opacity:.7}
+.workspace-brand-preview strong{display:flex;align-items:center;gap:10px}.workspace-brand-preview strong img{object-fit:contain;max-width:40px;max-height:40px}.workspace-brand-preview small{text-transform:capitalize;color:inherit;opacity:.7}
 /* Shared by Products and branding even when Lead Hub CSS has not loaded. */
 .products-hub .lead-button,.workspace-brand-actions .lead-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg-surface);color:var(--text-primary);font-size:12px;font-weight:500;white-space:nowrap;text-decoration:none;cursor:pointer}
 .products-hub .lead-button:hover,.workspace-brand-actions .lead-button:hover{background:var(--bg-surface-soft)}
