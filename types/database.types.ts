@@ -153,6 +153,46 @@ export type Database = {
           },
         ]
       }
+      workspace_product_publications: {
+        Row: {
+          collection_id: string
+          website_id: string
+          organization_id: string
+          product_id: string
+          source_revision: number
+        }
+        ComputedFields: never
+        Insert: {
+          collection_id: string
+          website_id: string
+          organization_id: string
+          product_id: string
+          source_revision: number
+        }
+        Update: {
+          collection_id?: string
+          website_id?: string
+          organization_id?: string
+          product_id?: string
+          source_revision?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_product_publication_collection_id_website_id_org_fkey"
+            columns: ["collection_id", "website_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "website_content_collections"
+            referencedColumns: ["id", "website_id", "organization_id"]
+          },
+          {
+            foreignKeyName: "workspace_product_publications_product_id_organization_id_fkey"
+            columns: ["product_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_products"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       workspace_products: {
         Row: {
           id: string
@@ -4740,6 +4780,18 @@ export type Database = {
           p_website: string
         }
         Returns: string
+      }
+      publish_workspace_products: {
+        Args: {
+          p_actor: string
+          p_collection: string
+          p_draft: Json
+          p_expected: number
+          p_published: Json
+          p_runtime: string
+          p_selected: Json
+        }
+        Returns: number
       }
       save_workspace_product: {
         Args: {

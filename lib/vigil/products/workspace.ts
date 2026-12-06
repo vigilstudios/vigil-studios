@@ -14,7 +14,7 @@ export function canEditWorkspaceProducts(ctx: OrgContext) {
 
 const productFields = 'id,title,description,category,price_label,photo_path,photo_bytes,archived_at,revision' as const;
 type CatalogRow = Pick<Database['public']['Tables']['workspace_products']['Row'],
-  'id' | 'title' | 'description' | 'category' | 'price_label' | 'photo_path' | 'archived_at' | 'created_at'>;
+  'id' | 'title' | 'description' | 'category' | 'price_label' | 'photo_path' | 'archived_at' | 'created_at' | 'revision'>;
 
 export async function workspaceProduct(client: DbClient, organization: string, id: string) {
   const { data, error } = await client.from('workspace_products').select(productFields)
@@ -28,7 +28,7 @@ export async function workspaceProducts(client: DbClient, organization: string) 
   const batchSize = 250;
   let after: string | undefined;
   for (;;) {
-    const query = client.from('workspace_products').select('id,title,description,category,price_label,photo_path,archived_at,created_at')
+    const query = client.from('workspace_products').select('id,title,description,category,price_label,photo_path,archived_at,created_at,revision')
       .eq('organization_id', organization).order('id').limit(batchSize);
     const { data, error } = await (after ? query.gt('id', after) : query);
     if (error) throw error;

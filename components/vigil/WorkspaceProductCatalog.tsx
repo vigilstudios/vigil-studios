@@ -1,4 +1,5 @@
 import { Store } from 'lucide-react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import type { OrgContext } from '@/lib/vigil/auth/session';
 import type { CatalogProduct } from '@/lib/vigil/products/contract';
@@ -16,7 +17,8 @@ export async function WorkspaceProductCatalog({ ctx }: { ctx: OrgContext }) {
   }));
 
   return <div className="products-hub">
-    <DashboardHeading title="Products" description="Create and manage your Vigil catalog." />
+    <DashboardHeading title="Products" description="Create and manage your Vigil catalog."
+      actions={<Link href="/dashboard/products/publishing" className="lead-button">Website publishing</Link>} />
     <div className="products-workspace">
       <ProductCatalog collections={[]} products={rows} canWrite={canEditWorkspaceProducts(ctx)} createHref={workspaceProductHref('new')} />
       <aside className="products-context" aria-label="Catalog owner">

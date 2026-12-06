@@ -60,6 +60,7 @@ export function discoverBindings(site:SiteDefinition,websiteId:string):BoundColl
 function imageValue(media:ContentMedia){return {src:media.src,alt:media.alt,width:media.width??1200,height:media.height??900,...(media.caption?{caption:media.caption}:{}),...(media.type==='video'?{mediaType:'video',playback:{autoplay:false,controls:true,muted:false,...(media.poster?{poster:media.poster}:{})}}:{})};}
 function overlayRaw(contentModule:ContentModule,record:ContentRecord,config:AdapterConfig):ObjectValue{
  const original=config.templates[record.id]??Object.values(config.templates)[0]??{},outer=structuredClone(original),nested=Boolean(outer.product),row=nested?object(outer.product):outer,d=object(record.data);
+ const workspaceProduct=contentModule==='products'&&d.providerRef===record.id;
  if('id' in row)row.id=config.sourceIds[record.id]??`item-${record.id}`;
  if('productId' in row)row.productId=str(d.providerRef)||config.sourceIds[record.id]||`item-${record.id}`;
  if('slug' in row)row.slug=record.slug;
@@ -68,6 +69,14 @@ function overlayRaw(contentModule:ContentModule,record:ContentRecord,config:Adap
  if('category' in row)row.category=d.category;
  if('brand' in row)row.brand=d.brand;if('context' in row)row.context=d.context;if(Array.isArray(row.tags))row.tags=d.tags;
  if(contentModule==='products'&&str(d.link)&&'destination' in row)row.destination={...object(row.destination),href:d.link};
+ if(workspaceProduct){
+  if(!d.description)delete row.description;
+  if(!d.category)delete row.category;
+  delete row.compareAtPrice;delete row.collection;delete row.badges;delete row.availability;
+  if('destination' in row)row.destination={label:'View on this website',href:str(d.link)||'/'};
+  // Reuse the layout while keeping a different product's commercial claims and gallery out of the new record.
+  if(Array.isArray(row.media))row.media=[];
+ }
  if((contentModule==='products'||contentModule==='services')&&'price' in row&&str(d.priceLabel)){
   const parsed=moneySchema.safeParse(row.price);
   if(parsed.success&&str(d.priceLabel)!==formatMoney(parsed.data)){

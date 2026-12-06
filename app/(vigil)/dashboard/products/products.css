@@ -146,6 +146,27 @@
 }
 .workspace-product-form figure + .lead-button { margin-right: 8px; }
 .workspace-product-form .products-error { color: var(--text-danger, #b04428); width: 100%; }
+.products-publishing .products-panel { max-width: 880px; }
+.products-publish-form fieldset { min-width: 0; margin-top: 18px; }
+.products-publish-form legend { margin-bottom: 8px; color: var(--text-secondary); font-size: 12px; }
+.products-publish-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.products-publish-item input { width: 17px; height: 17px; accent-color: var(--accent); }
+.products-publish-name { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.products-publish-name img { flex: none; border-radius: 6px; object-fit: cover; }
+.products-publish-item small { display: block; margin-top: 3px; color: var(--text-secondary); }
+.products-publish-item strong { overflow-wrap: anywhere; }
+.products-publish-item > span:last-child { color: var(--text-secondary); font-size: 12px; }
+.products-publishing > .products-destination { flex-wrap: wrap; }
+.products-destination label { min-width: 0; }
+.products-destination select { width: min(58vw, 375px); }
 @media (max-width: 700px) {
   .products-hub > .workspace-product-form { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .workspace-product-form footer { justify-content: flex-start; }

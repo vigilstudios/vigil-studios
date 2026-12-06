@@ -63,7 +63,8 @@ export default async function Products({ searchParams }: {
   return <div className="products-hub">
     <DashboardHeading title="Products" description="Manage the products on your website."
       actions={<><span className="products-tier">{site.products.commerce ? 'Commerce Pro eligible' : 'Products Lite'}</span>
-        <Link className="lead-button" href="/dashboard/products/native">Vigil catalog</Link></>} />
+        <Link className="lead-button" href="/dashboard/products/native">Vigil catalog</Link>
+        <Link className="lead-button" href="/dashboard/products/publishing">Website publishing</Link></>} />
     {productSites.length > 1 && <form>
       <label>Website <select name="website" defaultValue={site?.id}>
         {productSites.map(candidate => <option value={candidate.id} key={candidate.id}>{candidate.name}</option>)}
