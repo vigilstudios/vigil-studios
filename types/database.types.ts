@@ -153,6 +153,65 @@ export type Database = {
           },
         ]
       }
+      product_test_orders: {
+        Row: {
+          id: string
+          organization_id: string
+          website_id: string
+          product_id: string
+          title: string
+          subtotal_cents: number
+          shipping_cents: number
+          created_at: string
+          paid_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          organization_id: string
+          website_id: string
+          product_id: string
+          title: string
+          subtotal_cents: number
+          shipping_cents: number
+          created_at?: string
+          paid_at?: string | null
+        }
+        Update: {
+          id?: string
+          organization_id?: string
+          website_id?: string
+          product_id?: string
+          title?: string
+          subtotal_cents?: number
+          shipping_cents?: number
+          created_at?: string
+          paid_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_test_orders_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_test_orders_website_id_fkey"
+            columns: ["website_id"]
+            isOneToOne: false
+            referencedRelation: "websites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_test_orders_product_id_organization_id_fkey"
+            columns: ["product_id", "organization_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_products"
+            referencedColumns: ["id", "organization_id"]
+          },
+        ]
+      }
       product_checkout_shipping: {
         Row: {
           website_id: string
@@ -4832,6 +4891,27 @@ export type Database = {
           p_selected: Json
         }
         Returns: number
+      }
+      prepare_product_test_order: {
+        Args: {
+          p_actor: string
+          p_order: string
+          p_organization: string
+          p_product: string
+          p_website: string
+        }
+        Returns: Json
+      }
+      settle_product_test_order: {
+        Args: {
+          p_account: string
+          p_order: string
+          p_session: string
+          p_shipping: number
+          p_subtotal: number
+          p_total: number
+        }
+        Returns: boolean
       }
       save_product_checkout_shipping: {
         Args: {

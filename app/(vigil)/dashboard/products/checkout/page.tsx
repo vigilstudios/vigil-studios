@@ -4,6 +4,7 @@ import { Truck } from 'lucide-react';
 import { ActionForm } from '@/components/vigil/ActionControls';
 import { DashboardHeading } from '@/components/vigil/DashboardHeading';
 import { ProductsAccessWall } from '@/components/vigil/ProductsAccessWall';
+import { ProductTestCheckout } from '@/components/vigil/ProductTestCheckout';
 import { PremiumWall } from '@/components/vigil/PremiumWall';
 import { inputClass, labelClass } from '@/components/vigil/ui';
 import { createClient } from '@/lib/supabase/server';
@@ -70,6 +71,7 @@ export default async function ProductCheckoutSettings({ searchParams }: {
         ) : <p>Flat rate (USD) · {amount || 'Awaiting setup'}</p>}
         <p>Native payment setup is pending.</p>
       </section>
+      {canEdit && <ProductTestCheckout website={site.id} organization={organization} shipping={shipping !== null} />}
     </div>
   );
 }
